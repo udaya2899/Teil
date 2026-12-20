@@ -227,6 +227,11 @@ fun RoundDetailSheetContent(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+    Text(
+      text = stringResource(R.string.round_skip_outside_hint),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 
     TextButton(
       onClick = onOpenChore,

@@ -57,5 +57,6 @@ class MainActivity : ComponentActivity() {
   override fun onResume() {
     super.onResume()
     TeilApplication.storeFrom(this).dispatch(HouseholdAction.RefreshDueRounds)
+    TeilApplication.updateManagerFrom(this).refreshInstallPermission()
   }
 }

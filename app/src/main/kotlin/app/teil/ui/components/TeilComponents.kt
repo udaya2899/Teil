@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -234,6 +235,7 @@ fun TeilHeaderBand(
   sensoryProfile: SensoryProfile,
   showTilt: Boolean = true,
   showBrandMark: Boolean = false,
+  onTiltClick: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val colors = TeilTheme.colors
@@ -273,6 +275,7 @@ fun TeilHeaderBand(
         tilt = tilt,
         onSkyBand = true,
         sensoryProfile = sensoryProfile,
+        onClick = onTiltClick,
       )
     }
   }
@@ -300,6 +303,7 @@ fun TiltBand(
   tilt: TiltState,
   onSkyBand: Boolean,
   sensoryProfile: SensoryProfile,
+  onClick: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val colors = TeilTheme.colors
@@ -326,10 +330,18 @@ fun TiltBand(
     TiltDirection.TOWARD_FIRST, TiltDirection.TOWARD_SECOND ->
       stringResource(R.string.tilt_a11y_leaning, tilt.leaningMemberName.orEmpty())
   }
+  val clickLabel = stringResource(R.string.tilt_a11y_help_action)
 
   Column(
     modifier = modifier
       .fillMaxWidth()
+      .then(
+        if (onClick != null) {
+          Modifier.clickable(role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
+        } else {
+          Modifier
+        },
+      )
       .semantics(mergeDescendants = true) { contentDescription = a11yDesc },
   ) {
     // Crisp Munich '72 adjoining colour bands framed cleanly against the sky band
@@ -385,6 +397,8 @@ fun TiltBand(
         color = textColor,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
       )
       MemberTag(name = secondMember.name, color = secondColor, textColor = textColor, frameColor = frameColor, dotAfter = true)
     }
@@ -596,6 +610,12 @@ fun CostReactionBanner(
         )
       }
     }
+    Spacer(Modifier.height(4.dp))
+    Text(
+      text = stringResource(R.string.reaction_hint),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     Spacer(Modifier.height(12.dp))
     Row(
       modifier = Modifier.fillMaxWidth(),

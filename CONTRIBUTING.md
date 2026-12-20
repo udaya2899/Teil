@@ -74,6 +74,12 @@ keyAlias=your-key-alias
 keyPassword=your-key-password
 ```
 
+### In-app updates (Firebase Hosting)
+
+On pushes to `main`, CI builds a signed release APK with `VERSION_CODE=$GITHUB_RUN_NUMBER`, computes its SHA-256 checksum, generates `updates/latest.json`, and deploys both files to Firebase Hosting on `teil-household-2611` (`https://teil-household-2611.web.app/updates/latest.json`).
+
+To enable the Hosting deploy in GitHub Actions, add a repository secret named `FIREBASE_SERVICE_ACCOUNT` containing the raw JSON key for a service account on `teil-household-2611` with Firebase Hosting Admin permissions. Without that secret, CI still builds and uploads `teil-latest.apk` and `latest.json` to the rolling GitHub prerelease and skips the Hosting deploy.
+
 ## Optional: dev/staging Firebase project (or self-hosting)
 
 End users installing the APK already share the hosted multi-tenant Firebase backend (`teil-household-2611`), with strict per-household isolation enforced by [`firestore.rules`](firestore.rules) (`memberUids` isolation and owner-only `privateCosts/{uid}`). You only need a separate Firebase project if you are testing live two-phone cloud sync, deploying experimental `firestore.rules` without touching production, or explicitly self-hosting:

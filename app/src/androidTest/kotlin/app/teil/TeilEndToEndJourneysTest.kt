@@ -175,7 +175,7 @@ class TeilEndToEndJourneysTest {
     robot.typeIntoField(R.string.log_adhoc_label, "Fixed kitchen drawer")
     robot.tapRes(R.string.log_size_l)
     robot.tapRes(R.string.ledger_kind_cognitive)
-    robot.tapRes(R.string.log_submit)
+    robot.tapRes(R.string.log_submit, scrollFirst = true)
 
     robot.openTab(R.string.nav_ledger)
     robot.assertResDisplayed(R.string.ledger_recap_count, 9)
@@ -186,7 +186,7 @@ class TeilEndToEndJourneysTest {
     robot.openQuickLog()
     robot.tapRes(R.string.log_tab_notice)
     robot.typeIntoField(R.string.log_notice_label, "Order dishwasher salt")
-    robot.tapRes(R.string.log_notice_submit)
+    robot.tapRes(R.string.log_notice_submit, scrollFirst = true)
 
     robot.openTab(R.string.nav_ledger)
     robot.assertResDisplayed(R.string.ledger_recap_count, 10)

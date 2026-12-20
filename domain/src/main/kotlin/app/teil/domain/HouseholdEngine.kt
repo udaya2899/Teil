@@ -437,7 +437,7 @@ object HouseholdEngine {
       id = "r-${nextId()}",
       chore = newChore,
       status = RoundStatus.READY,
-      readySinceLabel = "raised just now",
+      readySinceLabel = "added just now",
       readyAtEpochMs = nowMs,
     )
     val noticeEntry = Contribution(
@@ -640,7 +640,7 @@ object HouseholdEngine {
 
     val parts = buildList {
       if (weightChanged) {
-        add("weight ${weightLabel(existing.weight)} → ${weightLabel(action.weight)}")
+        add("effort ${weightLabel(existing.weight)} → ${weightLabel(action.weight)}")
       }
       if (cadenceChanged) {
         val from = if (existing.isAsNeeded || existing.intervalDays <= 0) "as needed" else "every ${existing.intervalDays}d"
@@ -701,7 +701,7 @@ object HouseholdEngine {
         id = "r-${nextId()}",
         chore = chore,
         status = RoundStatus.READY,
-        readySinceLabel = "raised just now",
+        readySinceLabel = "added just now",
         readyAtEpochMs = nowMs,
       )
     }

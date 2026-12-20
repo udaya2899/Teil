@@ -22,6 +22,7 @@ sealed interface ActiveSheet {
   data class EditChore(val choreId: String) : ActiveSheet
   data object Capacity : ActiveSheet
   data object CheckIn : ActiveSheet
+  data object HowTeilWorks : ActiveSheet
   data object InvitePartner : ActiveSheet
   data object HardLimits : ActiveSheet
   data object LinkEmail : ActiveSheet
@@ -173,6 +174,8 @@ fun TeilSheetHost(
       )
 
       ActiveSheet.CheckIn -> CheckInSheetContent(onDismiss = onDismiss)
+
+      ActiveSheet.HowTeilWorks -> HowTeilWorksSheetContent(onDismiss = onDismiss)
 
       ActiveSheet.InvitePartner -> {
         val hid = state.householdId

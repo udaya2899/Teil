@@ -24,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -32,6 +33,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import app.teil.R
 import app.teil.ui.components.SilverDividerBand
 import app.teil.ui.components.TeilLogoPlaque
+import app.teil.ui.sheets.HowTeilWorksSheetContent
 import app.teil.ui.theme.TeilTheme
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
@@ -82,6 +85,7 @@ fun OnboardingScreen(
   var password by remember { mutableStateOf("") }
   var busy by remember { mutableStateOf(false) }
   var statusMessage by remember { mutableStateOf<String?>(null) }
+  var showHowItWorks by remember { mutableStateOf(false) }
 
   val qrReadyMessage = stringResource(R.string.onboarding_qr_ready)
 
@@ -356,6 +360,16 @@ fun OnboardingScreen(
 
       Spacer(Modifier.height(28.dp))
       TextButton(
+        onClick = { showHowItWorks = true },
+        enabled = !busy,
+        modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+      ) {
+        Text(
+          text = stringResource(R.string.household_how_it_works),
+          color = MaterialTheme.colorScheme.primary,
+        )
+      }
+      TextButton(
         onClick = onEnterLocalPreview,
         enabled = !busy,
         modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
@@ -365,6 +379,17 @@ fun OnboardingScreen(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
+    }
+  }
+
+  if (showHowItWorks) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+      onDismissRequest = { showHowItWorks = false },
+      sheetState = sheetState,
+      containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+      HowTeilWorksSheetContent(onDismiss = { showHowItWorks = false })
     }
   }
 }

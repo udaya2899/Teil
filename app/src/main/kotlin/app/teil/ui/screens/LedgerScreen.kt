@@ -39,6 +39,7 @@ fun LedgerScreen(
   state: HouseholdState,
   onCapacityClick: () -> Unit,
   onOwnContributionClick: (Contribution) -> Unit,
+  onOpenHowItWorks: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val colors = TeilTheme.colors
@@ -65,6 +66,7 @@ fun LedgerScreen(
       tilt = state.tilt,
       sensoryProfile = state.sensoryProfile,
       showTilt = true,
+      onTiltClick = onOpenHowItWorks,
     )
 
     // Visual Weekly Mosaic: every finished round shown as a 30dp Munich '72 plaque strip

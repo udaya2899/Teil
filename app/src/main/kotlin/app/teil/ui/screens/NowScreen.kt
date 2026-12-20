@@ -85,6 +85,10 @@ fun NowScreen(
   onRoundClick: (Round) -> Unit,
   onOpenAllRounds: () -> Unit,
   onAction: (HouseholdAction) -> Unit,
+  onOpenHowItWorks: (() -> Unit)? = null,
+  availableUpdateVersion: String? = null,
+  onViewUpdate: (() -> Unit)? = null,
+  onDismissUpdateNotice: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -105,6 +109,7 @@ fun NowScreen(
       sensoryProfile = state.sensoryProfile,
       showTilt = true,
       showBrandMark = true,
+      onTiltClick = onOpenHowItWorks,
     )
 
     // Private post-completion cost reaction banner glides open smoothly
@@ -203,6 +208,43 @@ fun NowScreen(
               text = stringResource(R.string.now_see_all_rounds, state.allOpenRoundsCount),
               style = MaterialTheme.typography.labelLarge,
             )
+          }
+        }
+      }
+    }
+
+    if (availableUpdateVersion != null && onViewUpdate != null) {
+      Spacer(Modifier.height(12.dp))
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 20.dp)
+          .background(TeilTheme.colors.cognitiveTint, RoundedCornerShape(12.dp))
+          .padding(horizontal = 16.dp, vertical = 14.dp),
+      ) {
+        Text(
+          text = stringResource(R.string.update_now_banner_title, availableUpdateVersion),
+          style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          TextButton(
+            onClick = onViewUpdate,
+            modifier = Modifier.heightIn(min = 48.dp),
+          ) {
+            Text(stringResource(R.string.update_now_banner_view))
+          }
+          if (onDismissUpdateNotice != null) {
+            TextButton(
+              onClick = onDismissUpdateNotice,
+              modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+              Text(
+                text = stringResource(R.string.update_now_banner_later),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
           }
         }
       }

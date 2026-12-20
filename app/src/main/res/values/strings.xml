@@ -4,8 +4,8 @@
 
     <!-- Navigation -->
     <string name="nav_now">Now</string>
-    <string name="nav_rounds">Rounds</string>
-    <string name="nav_ledger">Ledger</string>
+    <string name="nav_rounds">Ready</string>
+    <string name="nav_ledger">Activity</string>
     <string name="nav_household">Household</string>
 
     <!-- Capacity -->
@@ -26,30 +26,31 @@
     <string name="capacity_review_shares">Open check-in</string>
 
     <!-- Tilt -->
-    <string name="tilt_level">Nearly level</string>
-    <string name="tilt_leaning">Leaning toward %1$s</string>
-    <string name="tilt_a11y_level">Household tilt is nearly level</string>
-    <string name="tilt_a11y_leaning">Household tilt leans gently toward %1$s</string>
+    <string name="tilt_level">Roughly even</string>
+    <string name="tilt_leaning">%1$s did more lately</string>
+    <string name="tilt_a11y_level">Recent household effort is roughly even</string>
+    <string name="tilt_a11y_leaning">%1$s has carried more recent effort</string>
+    <string name="tilt_a11y_help_action">Learn how Teil works</string>
 
     <!-- Now screen -->
     <string name="now_claimed_meta">Claimed · about %1$d min</string>
     <string name="now_ready_meta">About %1$d min · %2$s</string>
-    <string name="now_cost_easy_hint">Easy last time</string>
-    <string name="now_cost_okay_hint">Okay last time</string>
-    <string name="now_cost_draining_hint">Draining last time</string>
+    <string name="now_cost_easy_hint">Felt easy for you last time</string>
+    <string name="now_cost_okay_hint">Felt okay for you last time</string>
+    <string name="now_cost_draining_hint">Felt draining for you last time</string>
     <string name="now_claim">Claim</string>
     <string name="now_pass">Pass</string>
     <string name="now_done">Done</string>
     <string name="now_steps">Steps</string>
-    <string name="now_release">Release</string>
+    <string name="now_release">Put back</string>
     <string name="now_claimed_by">%1$s has it</string>
     <string name="now_minutes">%1$d min</string>
-    <string name="now_see_all_rounds">All %1$d open rounds</string>
+    <string name="now_see_all_rounds">See all %1$d ready chores</string>
     <string name="now_all_quiet_title">All quiet</string>
-    <string name="now_all_quiet_body">Nothing open right now.</string>
+    <string name="now_all_quiet_body">Nothing ready right now.</string>
     <string name="now_paused_title">Household paused</string>
-    <string name="now_paused_body">Intervals wait until you unpause.</string>
-    <string name="now_invite_prefix">%1$s invited you together</string>
+    <string name="now_paused_body">Chores wait quietly until you unpause.</string>
+    <string name="now_invite_prefix">%1$s wants to do this together</string>
     <string name="now_invite_join">Join</string>
     <string name="now_passed_snackbar">Passed on %1$s</string>
     <string name="now_claimed_snackbar">Claimed %1$s</string>
@@ -58,84 +59,89 @@
 
     <!-- Cost reaction -->
     <string name="reaction_prompt">How did %1$s feel?</string>
+    <string name="reaction_hint">Only you see this — it helps Teil suggest chores that suit you.</string>
     <string name="reaction_private">Private</string>
     <string name="reaction_easy">Easy</string>
     <string name="reaction_okay">Okay</string>
     <string name="reaction_draining">Draining</string>
 
     <!-- Round detail sheet -->
-    <string name="round_weight_small">Small weight</string>
-    <string name="round_weight_medium">Medium weight</string>
-    <string name="round_weight_large">Large weight</string>
+    <string name="round_weight_small">Small effort</string>
+    <string name="round_weight_medium">Medium effort</string>
+    <string name="round_weight_large">Large effort</string>
     <string name="round_steps_heading">Shared steps</string>
-    <string name="round_focus_mode">Focus mode</string>
-    <string name="round_invite_together">Invite %1$s</string>
+    <string name="round_focus_mode">Step-by-step</string>
+    <string name="round_invite_together">Do together with %1$s</string>
     <string name="round_skip">Skip this time</string>
-    <string name="round_outside_help">Done by outside help</string>
+    <string name="round_outside_help">Someone outside did it</string>
+    <string name="round_skip_outside_hint">Skipping or outside help closes this for now without logging effort.</string>
     <string name="round_focus_step_of">Step %1$d of %2$d</string>
     <string name="round_focus_next_step">Next step</string>
-    <string name="round_focus_finish">Mark round done</string>
-    <string name="round_focus_close">Leave focus</string>
+    <string name="round_focus_finish">Mark as done</string>
+    <string name="round_focus_close">Back to details</string>
     <string name="round_skipped_snackbar">Skipped %1$s for now</string>
-    <string name="round_outside_snackbar">Closed %1$s · no contribution</string>
+    <string name="round_outside_snackbar">Closed %1$s · no effort logged</string>
     <string name="round_invited_snackbar">Invited %1$s to %2$s</string>
 
     <!-- Quick log sheet -->
-    <string name="log_sheet_title">Log a contribution</string>
+    <string name="log_sheet_title">Log what you did</string>
     <string name="log_tab_chore">Chore</string>
-    <string name="log_tab_adhoc">Ad-hoc</string>
-    <string name="log_tab_notice">Notice</string>
+    <string name="log_tab_adhoc">One-off</string>
+    <string name="log_tab_notice">Spotted</string>
     <string name="log_together_toggle">Together with %1$s</string>
-    <string name="log_together_hint">Split equally</string>
+    <string name="log_together_hint">Split effort equally</string>
     <string name="log_adhoc_label">What did you do?</string>
     <string name="log_adhoc_placeholder">Fixed the kitchen drawer</string>
-    <string name="log_weight_label">Weight</string>
+    <string name="log_weight_label">Effort</string>
+    <string name="log_effort_hint">Shared effort used to keep things roughly even.</string>
     <string name="log_size_s">Small</string>
     <string name="log_size_m">Medium</string>
     <string name="log_size_l">Large</string>
-    <string name="log_submit">Add to ledger</string>
-    <string name="log_notice_hint">Raises a round · adds small weight</string>
+    <string name="log_submit">Save to activity</string>
+    <string name="log_notice_hint">Adds this to the Ready list and logs small mental effort for spotting it.</string>
     <string name="log_notice_label">What needs doing?</string>
     <string name="log_notice_placeholder">Order dishwasher salt</string>
-    <string name="log_notice_submit">Raise round</string>
-    <string name="log_noticed_snackbar">Raised round and logged notice</string>
+    <string name="log_notice_submit">Add to Ready list</string>
+    <string name="log_noticed_snackbar">Added to Ready list and logged your spot</string>
 
     <!-- Rounds screen -->
-    <string name="rounds_title">Rounds</string>
+    <string name="rounds_title">Ready</string>
     <string name="rounds_filter_all">All</string>
     <string name="rounds_filter_quick">≤ 10 min</string>
     <string name="rounds_filter_physical">Physical</string>
-    <string name="rounds_filter_cognitive">Cognitive</string>
+    <string name="rounds_filter_cognitive">Mental</string>
+    <string name="chore_kind_mental_hint">Mental chores include planning, booking, bills, and admin.</string>
     <string name="rounds_section_claimed">Claimed</string>
     <string name="rounds_section_ready">Ready when you are</string>
     <string name="rounds_empty">Nothing matches this filter.</string>
 
     <!-- Ledger screen -->
-    <string name="ledger_title">Ledger</string>
-    <string name="ledger_recap_count">%1$d rounds this week</string>
+    <string name="ledger_title">Activity</string>
+    <string name="ledger_recap_count">%1$d done recently</string>
     <string name="ledger_recap_with">Shared and solo with %1$s</string>
-    <string name="ledger_your_work">Your contributions</string>
+    <string name="ledger_your_work">What you did</string>
     <string name="ledger_partner_work">Done by %1$s</string>
-    <string name="ledger_delete_own">Remove contribution</string>
-    <string name="ledger_own_sheet_hint">Only you can change this.</string>
+    <string name="ledger_delete_own">Remove entry</string>
+    <string name="ledger_own_sheet_hint">Only you can remove your own entries.</string>
     <string name="ledger_keep_entry">Keep</string>
-    <string name="ledger_removed_snackbar">Removed contribution</string>
+    <string name="ledger_removed_snackbar">Removed entry</string>
     <string name="ledger_kind_physical">Physical</string>
-    <string name="ledger_kind_cognitive">Cognitive</string>
+    <string name="ledger_kind_cognitive">Mental</string>
 
     <!-- Household screen -->
     <string name="household_title">Household</string>
     <string name="household_members_heading">Members &amp; share</string>
     <string name="household_equal_share">Equal split</string>
     <string name="household_hard_limits_heading">Hard limits</string>
-    <string name="household_hard_limits_note">Never suggested</string>
-    <string name="household_proposals_heading">Proposals</string>
-    <string name="household_proposals_empty">No open proposals.</string>
+    <string name="household_hard_limits_note">Chores you never do — never suggested</string>
+    <string name="household_proposals_heading">Suggested changes</string>
+    <string name="household_proposals_desc">Changes to effort, schedule, or steps wait for everyone to agree.</string>
+    <string name="household_proposals_empty">No suggested changes right now.</string>
     <string name="household_proposal_agree">Agree</string>
     <string name="household_proposal_quiet">Let expire</string>
     <string name="household_proposal_waiting">Waiting for %1$s</string>
     <string name="household_proposal_withdraw">Withdraw</string>
-    <string name="household_proposal_withdrawn_snackbar">Withdrew proposal</string>
+    <string name="household_proposal_withdrawn_snackbar">Withdrew suggestion</string>
     <string name="household_proposal_expires">Expires in %1$d days</string>
     <string name="household_proposal_agreed_snackbar">Agreed: %1$s</string>
     <string name="household_checkin_heading">Fortnightly check-in</string>
@@ -144,25 +150,27 @@
     <string name="household_checkin_pill_3">3 Unlisted</string>
     <string name="household_checkin_start">Start check-in</string>
     <string name="household_sensory_heading">Sensory profile</string>
+    <string name="household_sensory_desc">Controls motion and visual feedback just on your phone.</string>
     <string name="household_sensory_calm">Calm</string>
     <string name="household_sensory_balanced">Balanced</string>
     <string name="household_sensory_lively">Lively</string>
     <string name="household_pause_label">Pause household</string>
-    <string name="household_pause_desc">Pauses intervals while away</string>
+    <string name="household_pause_desc">Pauses recurring chores while everyone is away</string>
+    <string name="household_how_it_works">How Teil works</string>
 
     <!-- Check-in sheet -->
     <string name="checkin_sheet_title">Check-in</string>
     <string name="checkin_step_1_title">1. What went well</string>
     <string name="checkin_step_1_body">Groceries together · fortnight nearly level.</string>
-    <string name="checkin_step_2_title">2. Hard-limit weights</string>
-    <string name="checkin_step_2_body">Check weights on chores one member never does.</string>
+    <string name="checkin_step_2_title">2. Hard-limit effort</string>
+    <string name="checkin_step_2_body">Check if chores one person never does feel fairly sized for the person doing them.</string>
     <string name="checkin_step_3_title">3. Unlisted work</string>
-    <string name="checkin_step_3_body">What feels expected of you that isn\'t in Teil?</string>
+    <string name="checkin_step_3_body">What feels expected of you that isn\'t in Teil yet?</string>
     <string name="checkin_done">Finish check-in</string>
 
     <!-- Widgets -->
     <string name="widget_next_up_name">Teil · Next up</string>
-    <string name="widget_next_up_desc">Next suggested round with one-tap Done and Pass.</string>
+    <string name="widget_next_up_desc">Next suggested chore with one-tap Done and Pass.</string>
     <string name="widget_quick_log_name">Teil · Quick log</string>
     <string name="widget_quick_log_desc">One-tap chore logging from your home screen.</string>
     <string name="widget_open_teil">Open Teil</string>
@@ -246,22 +254,22 @@
     <string name="chore_open_manage">Edit or remove chore</string>
     <string name="chore_edit_title">Edit chore</string>
     <string name="chore_edit_submit">Save changes</string>
-    <string name="chore_edit_agreement_note">Weight, how often and steps are shared standards. Changes go to %1$s to agree.</string>
+    <string name="chore_edit_agreement_note">Effort, how often, and steps are shared agreements — %1$s will be asked to agree before they change.</string>
     <string name="chore_edit_saved_snackbar">Saved %1$s</string>
     <string name="chore_edit_proposed_snackbar">Saved. Shared changes sent to %1$s to agree</string>
     <string name="chore_raise_round">Needs doing now</string>
-    <string name="chore_raise_snackbar">Round raised: %1$s</string>
+    <string name="chore_raise_snackbar">Added to Ready list: %1$s</string>
     <string name="chore_remove">Remove chore</string>
-    <string name="chore_remove_confirm_body">Remove “%1$s” for everyone? Open rounds close quietly; past contributions stay in the ledger.</string>
+    <string name="chore_remove_confirm_body">Remove “%1$s” for everyone? Anything open closes quietly; past activity stays.</string>
     <string name="chore_remove_confirm_cta">Remove for everyone</string>
     <string name="chore_remove_keep">Keep it</string>
     <string name="chore_removed_snackbar">Removed %1$s</string>
-    <string name="chore_status_open">Round open now</string>
-    <string name="chore_status_next_today">Next round today</string>
-    <string name="chore_status_next_tomorrow">Next round tomorrow</string>
-    <string name="chore_status_next_days">Next round in %1$d days</string>
+    <string name="chore_status_open">Ready now</string>
+    <string name="chore_status_next_today">Ready again today</string>
+    <string name="chore_status_next_tomorrow">Ready again tomorrow</string>
+    <string name="chore_status_next_days">Ready again in %1$d days</string>
     <string name="chore_status_as_needed">As needed</string>
-    <string name="chore_status_none">No round planned</string>
+    <string name="chore_status_none">Not scheduled</string>
     <string name="chore_cadence_daily">Daily</string>
     <string name="chore_cadence_every_days">Every %1$d days</string>
     <string name="chore_cadence_weekly">Weekly</string>
@@ -277,7 +285,7 @@
     <string name="household_exit_preview_confirm">Leave preview</string>
     <string name="household_leave">Leave household</string>
     <string name="household_leave_title">Leave household?</string>
-    <string name="household_leave_body_multi">This removes you from the shared household on this phone. Other members keep the household and ledger.</string>
+    <string name="household_leave_body_multi">This removes you from the shared household on this phone. Other members keep the household and activity.</string>
     <string name="household_leave_body_solo">You\'re the only member. Leaving signs this phone out; if you linked an email you can sign back in later.</string>
     <string name="household_leave_confirm">Leave</string>
     <string name="action_cancel">Cancel</string>
@@ -291,4 +299,39 @@
     <string name="link_email_sheet_body">Optional. Keeps your household membership if you reset or change phones.</string>
     <string name="link_email_submit">Link account</string>
     <string name="link_email_success">Email linked for recovery</string>
+
+    <!-- How Teil works sheet -->
+    <string name="how_it_works_title">How Teil works</string>
+    <string name="how_it_works_subtitle">A calm way to share home life — no scoreboards, no guilt.</string>
+    <string name="how_it_works_1_title">Chores and Ready</string>
+    <string name="how_it_works_1_body">Your household keeps a list of chores. When one comes up on its schedule — or someone flags it — it shows up under Ready.</string>
+    <string name="how_it_works_2_title">Claim, Pass, or Skip</string>
+    <string name="how_it_works_2_body">Claim lets your partner know you\'ve got it. Pass shows you something else with zero guilt. Skip closes it for this time without logging effort.</string>
+    <string name="how_it_works_3_title">Shared effort vs. private feel</string>
+    <string name="how_it_works_3_body">The 1–3 effort dots are agreed together and keep things roughly even. Your private Easy / Okay / Draining reaction is only seen by you and teaches Teil what to suggest.</string>
+    <string name="how_it_works_4_title">Roughly even, never a scoreboard</string>
+    <string name="how_it_works_4_body">The coloured bar reflects the last couple of weeks — older work fades out. Lowering your capacity eases expectations without counting against you.</string>
+    <string name="how_it_works_5_title">Spotting and shared agreements</string>
+    <string name="how_it_works_5_body">Spotting something that needs doing (in Quick log) adds it to Ready and counts as small mental effort. Changes to effort, schedule, or steps wait for everyone to agree.</string>
+    <string name="how_it_works_done">Got it</string>
+
+    <!-- In-app updates -->
+    <string name="update_section_heading">App updates</string>
+    <string name="update_installed_version">Installed: %1$s (build %2$d)</string>
+    <string name="update_check_cta">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You\'re on the latest version.</string>
+    <string name="update_available_title">Update ready: %1$s</string>
+    <string name="update_available_with_size">Version %1$s · %2$s</string>
+    <string name="update_download_cta">Download update</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_downloading_percent">Downloading update… %1$d%%</string>
+    <string name="update_ready_title">Version %1$s downloaded</string>
+    <string name="update_permission_hint">Allow Teil to install updates once in Android settings, then come back and tap Install.</string>
+    <string name="update_allow_install_cta">Allow installs in Settings</string>
+    <string name="update_install_cta">Install update</string>
+    <string name="update_retry_cta">Try again</string>
+    <string name="update_now_banner_title">Teil %1$s is available</string>
+    <string name="update_now_banner_view">Update</string>
+    <string name="update_now_banner_later">Later</string>
 </resources>

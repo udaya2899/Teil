@@ -21,6 +21,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version: '22'
+
       - name: Install Android SDK 37
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -79,6 +84,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version: '22'
+
       - name: Install Android SDK 37
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -105,14 +115,49 @@ jobs:
       - name: Build signed release APK
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
-          VERSION_CODE="${GITHUB_RUN_NUMBER}" \
-          VERSION_NAME="1.0-${SHORT_SHA}" \
+          VERSION_CODE="${GITHUB_RUN_NUMBER}"
+          VERSION_NAME="1.0-${SHORT_SHA}"
+          VERSION_CODE="${VERSION_CODE}" \
+          VERSION_NAME="${VERSION_NAME}" \
           ./gradlew :app:assembleRelease --console=plain
           cp app/build/outputs/apk/release/app-release.apk teil-latest.apk
+
+          mkdir -p hosting-dist/updates
+          APK_FILE="teil-v${VERSION_CODE}.apk"
+          cp teil-latest.apk "hosting-dist/updates/${APK_FILE}"
+          APK_SHA256="$(sha256sum teil-latest.apk | awk '{print $1}')"
+          APK_SIZE="$(wc -c < teil-latest.apk | tr -d ' ')"
+          printf 'User-agent: *\nDisallow: /\n' > hosting-dist/robots.txt
+          cat > hosting-dist/updates/latest.json <<EOF
+          {
+            "versionCode": ${VERSION_CODE},
+            "versionName": "${VERSION_NAME}",
+            "apkUrl": "https://teil-household-2611.web.app/updates/${APK_FILE}",
+            "sha256": "${APK_SHA256}",
+            "sizeBytes": ${APK_SIZE},
+            "notes": "Build ${VERSION_NAME} (run #${VERSION_CODE})"
+          }
+          EOF
 
       - name: Clean up signing files
         if: always()
         run: rm -f teil-release.jks keystore.properties
+
+      - name: Deploy updates to Firebase Hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT secret not set; skipping Firebase Hosting deploy."
+            exit 0
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > firebase-sa.json
+          GOOGLE_APPLICATION_CREDENTIALS="$PWD/firebase-sa.json" \
+            npx -y firebase-tools@latest deploy --only hosting --project teil-household-2611 --non-interactive
+
+      - name: Clean up Firebase credentials
+        if: always()
+        run: rm -f firebase-sa.json
 
       - name: Publish rolling HEAD release
         env:
@@ -123,7 +168,7 @@ jobs:
           git push -f origin refs/tags/latest
           if gh release view latest >/dev/null 2>&1; then
             gh release edit latest --title "HEAD" --notes "$NOTES" --prerelease
-            gh release upload latest teil-latest.apk --clobber
+            gh release upload latest teil-latest.apk hosting-dist/updates/latest.json --clobber
           else
-            gh release create latest teil-latest.apk --title "HEAD" --notes "$NOTES" --prerelease
+            gh release create latest teil-latest.apk hosting-dist/updates/latest.json --title "HEAD" --notes "$NOTES" --prerelease
           fi

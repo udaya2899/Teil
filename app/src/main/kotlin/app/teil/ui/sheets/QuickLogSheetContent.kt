@@ -159,6 +159,12 @@ fun QuickLogSheetContent(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
               )
+              Spacer(Modifier.height(2.dp))
+              Text(
+                text = stringResource(R.string.log_effort_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
               Spacer(Modifier.height(8.dp))
               Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -215,6 +221,14 @@ fun QuickLogSheetContent(
                   colors = chipColors,
                   label = { Text(stringResource(R.string.ledger_kind_cognitive)) },
                   modifier = Modifier.heightIn(min = 48.dp),
+                )
+              }
+              if (adHocKind == ChoreKind.COGNITIVE) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                  text = stringResource(R.string.chore_kind_mental_hint),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
               Spacer(Modifier.height(8.dp))

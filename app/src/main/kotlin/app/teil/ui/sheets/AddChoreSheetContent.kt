@@ -205,6 +205,14 @@ private fun ChoreFormContent(
         modifier = Modifier.heightIn(min = 48.dp),
       )
     }
+    if (kind == ChoreKind.COGNITIVE) {
+      Spacer(Modifier.height(4.dp))
+      Text(
+        text = stringResource(R.string.chore_kind_mental_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
 
     Spacer(Modifier.height(14.dp))
     Text(
@@ -237,6 +245,12 @@ private fun ChoreFormContent(
     Text(
       text = stringResource(R.string.log_weight_label),
       style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(2.dp))
+    Text(
+      text = stringResource(R.string.log_effort_hint),
+      style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(6.dp))

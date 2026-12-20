@@ -22,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -42,11 +43,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.teil.R
 import app.teil.data.SyncStatus
+import app.teil.domain.AppUpdateManifest
+import app.teil.domain.AppUpdateValidator
 import app.teil.domain.CapacityLevel
 import app.teil.domain.HouseholdAction
 import app.teil.domain.HouseholdState
 import app.teil.domain.SampleHousehold
 import app.teil.domain.SensoryProfile
+import app.teil.update.AppUpdateUiState
 import app.teil.ui.components.CapacityGlyph
 import app.teil.ui.components.HardLimitPictogramTile
 import app.teil.ui.components.SilverDividerBand
@@ -70,6 +74,12 @@ fun HouseholdScreen(
   onExitPreview: (() -> Unit)? = null,
   onLeaveHousehold: (suspend () -> Result<Unit>)? = null,
   onLeaveError: ((String) -> Unit)? = null,
+  onOpenHowItWorks: (() -> Unit)? = null,
+  installedVersionLabel: String? = null,
+  updateState: AppUpdateUiState = AppUpdateUiState.Idle,
+  onCheckUpdates: (() -> Unit)? = null,
+  onDownloadUpdate: ((AppUpdateManifest) -> Unit)? = null,
+  onInstallUpdate: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val colors = TeilTheme.colors
@@ -211,6 +221,12 @@ fun HouseholdScreen(
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onBackground,
       )
+      Spacer(Modifier.height(4.dp))
+      Text(
+        text = stringResource(R.string.household_proposals_desc),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
       Spacer(Modifier.height(10.dp))
       if (state.proposals.isEmpty()) {
         Text(
@@ -304,14 +320,13 @@ fun HouseholdScreen(
           TextButton(onClick = onEditHardLimits, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(R.string.household_hard_limits_edit))
           }
-        } else {
-          Text(
-            text = stringResource(R.string.household_hard_limits_note),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
         }
       }
+      Text(
+        text = stringResource(R.string.household_hard_limits_note),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
       Spacer(Modifier.height(12.dp))
       val anyLimits = state.members.any { m -> state.chores.any { it.id in m.hardLimitChoreIds } }
       if (!anyLimits) {
@@ -402,6 +417,12 @@ fun HouseholdScreen(
         text = stringResource(R.string.household_sensory_heading),
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onBackground,
+      )
+      Spacer(Modifier.height(4.dp))
+      Text(
+        text = stringResource(R.string.household_sensory_desc),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Spacer(Modifier.height(10.dp))
       val chipColors = FilterChipDefaults.filterChipColors(
@@ -514,6 +535,212 @@ fun HouseholdScreen(
           ) {
             Text(stringResource(R.string.household_export_json))
           }
+        }
+      }
+
+      if (onCheckUpdates != null) {
+        Spacer(Modifier.height(18.dp))
+        HorizontalDivider(color = colors.hairline)
+        Spacer(Modifier.height(18.dp))
+
+        Text(
+          text = stringResource(R.string.update_section_heading),
+          style = MaterialTheme.typography.titleLarge,
+          color = MaterialTheme.colorScheme.onBackground,
+        )
+        if (!installedVersionLabel.isNullOrBlank()) {
+          Spacer(Modifier.height(4.dp))
+          Text(
+            text = installedVersionLabel,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Spacer(Modifier.height(12.dp))
+
+        when (val current = updateState) {
+          AppUpdateUiState.Idle -> {
+            OutlinedButton(
+              onClick = onCheckUpdates,
+              modifier = Modifier.heightIn(min = 48.dp),
+              shape = RoundedCornerShape(24.dp),
+              border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+            ) {
+              Text(stringResource(R.string.update_check_cta))
+            }
+          }
+
+          AppUpdateUiState.UpToDate -> {
+            Text(
+              text = stringResource(R.string.update_up_to_date),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+              onClick = onCheckUpdates,
+              modifier = Modifier.heightIn(min = 48.dp),
+              shape = RoundedCornerShape(24.dp),
+              border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+            ) {
+              Text(stringResource(R.string.update_check_cta))
+            }
+          }
+
+          AppUpdateUiState.Checking -> {
+            Text(
+              text = stringResource(R.string.update_checking),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+          }
+
+          is AppUpdateUiState.Available -> {
+            val sizeText = AppUpdateValidator.formatSizeMb(current.manifest.sizeBytes)
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.cognitiveTint, RoundedCornerShape(12.dp))
+                .padding(16.dp),
+            ) {
+              Text(
+                text = stringResource(R.string.update_available_title, current.manifest.versionName),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              if (sizeText.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                  text = stringResource(R.string.update_available_with_size, current.manifest.versionName, sizeText),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+              if (current.manifest.notes.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                  text = current.manifest.notes,
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+              Spacer(Modifier.height(12.dp))
+              Button(
+                onClick = { onDownloadUpdate?.invoke(current.manifest) },
+                enabled = onDownloadUpdate != null,
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+              ) {
+                Text(stringResource(R.string.update_download_cta))
+              }
+            }
+          }
+
+          is AppUpdateUiState.Downloading -> {
+            val pct = current.progress?.let { (it * 100f).toInt().coerceIn(0, 100) }
+            Text(
+              text = if (pct != null) {
+                stringResource(R.string.update_downloading_percent, pct)
+              } else {
+                stringResource(R.string.update_downloading)
+              },
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            if (current.progress != null) {
+              LinearProgressIndicator(
+                progress = { current.progress },
+                modifier = Modifier.fillMaxWidth(),
+              )
+            } else {
+              LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+          }
+
+          is AppUpdateUiState.ReadyToInstall -> {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.physicalTint, RoundedCornerShape(12.dp))
+                .padding(16.dp),
+            ) {
+              Text(
+                text = stringResource(R.string.update_ready_title, current.manifest.versionName),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              if (current.needsInstallPermission) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                  text = stringResource(R.string.update_permission_hint),
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+              Spacer(Modifier.height(12.dp))
+              Button(
+                onClick = { onInstallUpdate?.invoke() },
+                enabled = onInstallUpdate != null,
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+              ) {
+                Text(
+                  stringResource(
+                    if (current.needsInstallPermission) R.string.update_allow_install_cta
+                    else R.string.update_install_cta,
+                  ),
+                )
+              }
+            }
+          }
+
+          is AppUpdateUiState.Failed -> {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.warmNotice, RoundedCornerShape(12.dp))
+                .padding(16.dp),
+            ) {
+              Text(
+                text = current.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onWarmNotice,
+              )
+              Spacer(Modifier.height(10.dp))
+              OutlinedButton(
+                onClick = {
+                  val retry = current.retryManifest
+                  if (retry != null && onDownloadUpdate != null) {
+                    onDownloadUpdate(retry)
+                  } else {
+                    onCheckUpdates()
+                  }
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(1.5.dp, colors.onWarmNotice),
+              ) {
+                Text(stringResource(R.string.update_retry_cta), color = colors.onWarmNotice)
+              }
+            }
+          }
+        }
+      }
+
+      if (onOpenHowItWorks != null) {
+        Spacer(Modifier.height(18.dp))
+        HorizontalDivider(color = colors.hairline)
+        Spacer(Modifier.height(18.dp))
+        OutlinedButton(
+          onClick = onOpenHowItWorks,
+          modifier = Modifier.heightIn(min = 48.dp),
+          shape = RoundedCornerShape(24.dp),
+          border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+        ) {
+          Text(stringResource(R.string.household_how_it_works))
         }
       }
 

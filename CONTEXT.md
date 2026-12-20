@@ -2,6 +2,25 @@
 
 Teil is a household chore-splitting app for neurodivergent households (e.g. ADHD, AuDHD). It keeps a fair, shared record of who did what, and uses each member's personal strengths to suggest who should do what next.
 
+## Domain terms vs. UI copy
+
+The glossary below defines Teil's **internal domain vocabulary** (used in Kotlin models, ADRs, and Firestore). In the **user-facing UI** (`strings.xml`), Teil translates technical terms into plain, everyday English while keeping every anti-shame rule (never `overdue`, `deadline`, `points`, `score`, `owe`, `debt`, `scoreboard`, `streak`, `leaderboard`, `sick mode`, `vacation mode`, or `vote`).
+
+| Domain term | UI copy |
+|---|---|
+| `Round` | **Ready** (tab/list) / **ready chore** (prose); raising a round → **Needs doing now** / **Add to Ready list** |
+| `Ledger` | **Activity** |
+| `Contribution` | **entry** / **what you did** |
+| `Weight` | **Effort** (`Small / Medium / Large effort`; still never `points` or `score`) |
+| `Cost` | **How it felt** (private reaction: `Easy / Okay / Draining`) |
+| `Ad-hoc` | **One-off** |
+| `Notice` | **Spotted** |
+| `Cognitive` | **Mental** (planning, booking, bills, admin) |
+| `Proposal` | **Suggested change** |
+| `Tilt` | **Roughly even** / **%1$s did more lately** |
+| `Release` | **Put back** |
+| `Focus mode` | **Step-by-step** |
+
 ## Language
 
 ### Chores and effort
@@ -24,7 +43,7 @@ _Avoid_: Due date, deadline, overdue
 
 **Weight**:
 The household-agreed effort value of a chore — the same for every member. It is what counts in the ledger. Changing it requires every member's agreement.
-_Avoid_: Points, score, effort
+_Avoid_: Points, score (UI copy uses **Effort**; code/docs use `weight`)
 
 **Cost**:
 How draining a specific chore is for a specific member. Personal and used only to decide assignment, never counted in the ledger. Learned gradually from the member's quick reactions after completing rounds; the member can override it. Private to the member by default — hidden from others in the app to avoid judgment, not as a security guarantee; they may choose to share individual costs with the household.

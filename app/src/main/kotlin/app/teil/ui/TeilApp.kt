@@ -38,6 +38,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.teil.R
 import app.teil.data.OnboardingState
 import app.teil.data.SyncStatus
+import app.teil.domain.AppUpdateManifest
 import app.teil.domain.HouseholdAction
 import app.teil.domain.HouseholdEngine
 import app.teil.domain.HouseholdState
@@ -76,6 +78,7 @@ import app.teil.ui.screens.RoundsScreen
 import app.teil.ui.sheets.ActiveSheet
 import app.teil.ui.sheets.TeilSheetHost
 import app.teil.ui.theme.TeilTheme
+import app.teil.update.AppUpdateUiState
 import kotlinx.coroutines.launch
 
 enum class TeilDestination(
@@ -100,6 +103,8 @@ fun TeilApp(
   val onboarding by viewModel.onboardingState.collectAsStateWithLifecycle()
   val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
   val linkedEmail by viewModel.linkedEmail.collectAsStateWithLifecycle()
+  val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+  val context = LocalContext.current
 
   when (val currentOnboarding = onboarding) {
     OnboardingState.Loading -> {
@@ -123,6 +128,11 @@ fun TeilApp(
     }
 
     is OnboardingState.Ready -> {
+      LaunchedEffect(currentOnboarding.isLocalDemo) {
+        if (!currentOnboarding.isLocalDemo) {
+          viewModel.maybeAutoCheckUpdates()
+        }
+      }
       val initialSheet = remember(openQuickLogOnLaunch, openCapacityOnLaunch, openFirstRoundOnLaunch) {
         when {
           openQuickLogOnLaunch -> ActiveSheet.QuickLog
@@ -143,6 +153,11 @@ fun TeilApp(
         onExportJson = viewModel::exportHouseholdJson,
         onExitPreview = viewModel::exitLocalPreview,
         onLeaveHousehold = viewModel::leaveHousehold,
+        installedVersionLabel = viewModel.installedVersionLabel,
+        updateState = updateState,
+        onCheckUpdates = viewModel::checkForUpdates,
+        onDownloadUpdate = viewModel::downloadUpdate,
+        onInstallUpdate = { viewModel.installDownloadedUpdate(context) },
       )
     }
   }
@@ -161,9 +176,15 @@ fun TeilAppContent(
   onExportJson: () -> String = { "" },
   onExitPreview: (() -> Unit)? = null,
   onLeaveHousehold: (suspend () -> Result<Unit>)? = null,
+  installedVersionLabel: String? = null,
+  updateState: AppUpdateUiState = AppUpdateUiState.Idle,
+  onCheckUpdates: (() -> Unit)? = null,
+  onDownloadUpdate: ((AppUpdateManifest) -> Unit)? = null,
+  onInstallUpdate: (() -> Unit)? = null,
 ) {
   var currentDestination by rememberSaveable { mutableStateOf(initialTab) }
   var activeSheet by remember { mutableStateOf(initialSheet) }
+  var dismissedUpdateVersion by rememberSaveable { mutableStateOf<String?>(null) }
 
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -401,13 +422,24 @@ fun TeilAppContent(
             label = "tabTransition",
           ) { dest ->
             when (dest) {
-              TeilDestination.NOW -> NowScreen(
-                state = state,
-                onCapacityClick = { activeSheet = ActiveSheet.Capacity },
-                onRoundClick = { activeSheet = ActiveSheet.RoundDetail(it.id) },
-                onOpenAllRounds = { currentDestination = TeilDestination.ROUNDS },
-                onAction = ::dispatch,
-              )
+              TeilDestination.NOW -> {
+                val availableVersion = when (updateState) {
+                  is AppUpdateUiState.Available -> updateState.manifest.versionName
+                  is AppUpdateUiState.ReadyToInstall -> updateState.manifest.versionName
+                  else -> null
+                }?.takeIf { it != dismissedUpdateVersion }
+                NowScreen(
+                  state = state,
+                  onCapacityClick = { activeSheet = ActiveSheet.Capacity },
+                  onRoundClick = { activeSheet = ActiveSheet.RoundDetail(it.id) },
+                  onOpenAllRounds = { currentDestination = TeilDestination.ROUNDS },
+                  onAction = ::dispatch,
+                  onOpenHowItWorks = { activeSheet = ActiveSheet.HowTeilWorks },
+                  availableUpdateVersion = availableVersion,
+                  onViewUpdate = { currentDestination = TeilDestination.HOUSEHOLD },
+                  onDismissUpdateNotice = { dismissedUpdateVersion = availableVersion },
+                )
+              }
 
               TeilDestination.ROUNDS -> RoundsScreen(
                 state = state,
@@ -422,6 +454,7 @@ fun TeilAppContent(
                 state = state,
                 onCapacityClick = { activeSheet = ActiveSheet.Capacity },
                 onOwnContributionClick = { activeSheet = ActiveSheet.OwnContribution(it.id) },
+                onOpenHowItWorks = { activeSheet = ActiveSheet.HowTeilWorks },
               )
 
               TeilDestination.HOUSEHOLD -> HouseholdScreen(
@@ -438,6 +471,12 @@ fun TeilAppContent(
                 onExitPreview = onExitPreview,
                 onLeaveHousehold = onLeaveHousehold,
                 onLeaveError = { msg -> showSnackbar(msg, undoable = false) },
+                onOpenHowItWorks = { activeSheet = ActiveSheet.HowTeilWorks },
+                installedVersionLabel = installedVersionLabel,
+                updateState = updateState,
+                onCheckUpdates = onCheckUpdates,
+                onDownloadUpdate = onDownloadUpdate,
+                onInstallUpdate = onInstallUpdate,
                 onExportJson = {
                   val jsonText = onExportJson()
                   if (jsonText.isNotBlank()) {
