@@ -23,6 +23,7 @@ Read in this order before proposing or making changes:
   - Kind-coded `4dp`-cornered pictogram plaques (`Meadow` green for physical, `Sky` blue for cognitive); authored Canvas/vector glyphs only — no raw emoji.
   - Minimum `48dp` touch targets (`52dp` hero/sheet primary buttons). Respect `SensoryProfile.CALM` and system `ANIMATOR_DURATION_SCALE == 0f` via `rememberReduceMotion(...)`.
 - **UI copy:** All user-facing strings belong in [app/src/main/res/values/strings.xml](app/src/main/res/values/strings.xml). Do not hardcode English copy in Composables or widgets.
+- **GitHub Actions lockfile:** Keep readable semver tags in `.github/workflows/*.yml` and always lock them with the official `gh actions-lock` extension (`.github/workflows/actions.lock`). Do not hand-paste commit SHAs in workflow YAML; after any workflow change run `gh actions-lock` and `gh actions-lock --verify`.
 
 ## 2. Architecture & Unidirectional Data Flow
 
@@ -95,6 +96,9 @@ npm --prefix firestore-tests test
 
 # 3. Instrumented E2E UI tests (requires authorized API 31+ device/emulator)
 ./gradlew :app:connectedDebugAndroidTest --console=plain
+
+# 4. If editing .github/workflows/*.yml, verify the GitHub Actions lockfile
+gh actions-lock --verify
 ```
 
 For contributor Firebase setup and first-time `npm --prefix firestore-tests ci`, see [CONTRIBUTING.md](CONTRIBUTING.md).

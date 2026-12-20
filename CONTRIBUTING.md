@@ -46,6 +46,19 @@ npm --prefix firestore-tests test
 
 On Google Play AVDs (and physical devices), make sure you accept the USB debugging prompt so `adb devices` lists your target as `device` rather than `unauthorized`.
 
+### GitHub Actions lockfile
+
+If you add or modify files under `.github/workflows/`, keep readable semver tags in the workflow YAML and update `.github/workflows/actions.lock` using the official `gh actions-lock` extension (never hand-paste commit SHAs):
+
+```bash
+# First-time setup
+gh extension install github/gh-actions-lock
+
+# Update and verify the lockfile
+gh actions-lock
+gh actions-lock --verify
+```
+
 ### Release APK signing
 
 ```bash
