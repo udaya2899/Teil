@@ -14,7 +14,7 @@ Teil keeps a shared record of physical and cognitive chores and suggests what to
 
 ## Setting up on two phones
 
-1. Build or download the release APK (`app/build/outputs/apk/release/app-release.apk`) and install it on both Android phones (Android 12+).
+1. Download [`teil-latest.apk`](https://github.com/udaya2899/Teil/releases/tag/latest) (rolling `HEAD` build, updated on each push to `main`) or build locally (`app/build/outputs/apk/release/app-release.apk`), and install it on both Android phones (Android 12+).
 2. **Phone 1:** Open Teil → **Start** → enter your name and household name → **Start household**.
 3. On Phone 1, open the **Household** tab and tap **Invite partner (QR)**.
 4. **Phone 2:** Open Teil → **Join** → enter your name → tap **Scan partner's QR** (or paste the invite link) → **Join household**.
