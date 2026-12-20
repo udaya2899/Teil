@@ -163,7 +163,7 @@ class TeilAdaptiveAndStateTest {
     val manifest = AppUpdateManifest(
       versionCode = 42,
       versionName = "1.0-abc1234",
-      apkUrl = "https://teil-household-2611.web.app/updates/teil-v42.apk",
+      apkUrl = "https://github.com/udaya2899/Teil/releases/download/latest/teil-v42.apk",
       sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
       sizeBytes = 8_808_038L,
       notes = "Clearer copy and in-app updates.",

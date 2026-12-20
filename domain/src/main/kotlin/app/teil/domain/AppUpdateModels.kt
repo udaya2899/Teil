@@ -14,18 +14,17 @@ data class AppUpdateManifest(
 )
 
 object AppUpdateValidator {
-  const val DEFAULT_UPDATE_HOST = "teil-household-2611.web.app"
-  const val DEFAULT_MANIFEST_URL = "https://teil-household-2611.web.app/updates/latest.json"
+  const val DEFAULT_ALLOWED_APK_PREFIX = "https://github.com/udaya2899/Teil/releases/download/"
+  const val DEFAULT_MANIFEST_URL = "https://github.com/udaya2899/Teil/releases/download/latest/latest.json"
 
   private val json = Json { ignoreUnknownKeys = true }
 
   fun parseManifest(rawJson: String): AppUpdateManifest? =
     runCatching { json.decodeFromString<AppUpdateManifest>(rawJson) }.getOrNull()
 
-  fun isAllowedApkUrl(url: String, allowedHost: String = DEFAULT_UPDATE_HOST): Boolean {
+  fun isAllowedApkUrl(url: String, allowedPrefix: String = DEFAULT_ALLOWED_APK_PREFIX): Boolean {
     if (url.isBlank() || url.any { it.isWhitespace() } || ".." in url) return false
-    val prefix = "https://$allowedHost/"
-    return url.startsWith(prefix) && url.length > prefix.length && url.endsWith(".apk")
+    return url.startsWith(allowedPrefix) && url.length > allowedPrefix.length && url.endsWith(".apk")
   }
 
   fun isValidSha256(hash: String): Boolean =
@@ -34,11 +33,11 @@ object AppUpdateValidator {
   fun isUpdateAvailable(
     currentVersionCode: Int,
     manifest: AppUpdateManifest,
-    allowedHost: String = DEFAULT_UPDATE_HOST,
+    allowedPrefix: String = DEFAULT_ALLOWED_APK_PREFIX,
   ): Boolean =
     manifest.versionCode > currentVersionCode &&
       manifest.versionName.isNotBlank() &&
-      isAllowedApkUrl(manifest.apkUrl, allowedHost) &&
+      isAllowedApkUrl(manifest.apkUrl, allowedPrefix) &&
       isValidSha256(manifest.sha256)
 
   fun formatSizeMb(sizeBytes: Long): String {

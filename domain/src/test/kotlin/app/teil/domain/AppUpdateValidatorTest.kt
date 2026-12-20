@@ -9,7 +9,7 @@ import org.junit.Test
 
 class AppUpdateValidatorTest {
   private val validHash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-  private val validUrl = "https://teil-household-2611.web.app/updates/teil-v42.apk"
+  private val validUrl = "https://github.com/udaya2899/Teil/releases/download/latest/teil-v42.apk"
 
   @Test
   fun parseManifestAcceptsValidJsonWithUnknownFields() {
@@ -43,7 +43,7 @@ class AppUpdateValidatorTest {
   }
 
   @Test
-  fun isUpdateAvailableChecksVersionHostSchemeAndChecksum() {
+  fun isUpdateAvailableChecksVersionPrefixSchemeAndChecksum() {
     val manifest = AppUpdateManifest(
       versionCode = 10,
       versionName = "1.0-abcdef0",
@@ -55,11 +55,11 @@ class AppUpdateValidatorTest {
     assertFalse(AppUpdateValidator.isUpdateAvailable(currentVersionCode = 10, manifest = manifest))
     assertFalse(AppUpdateValidator.isUpdateAvailable(currentVersionCode = 11, manifest = manifest))
 
-    // Reject HTTP, foreign host, path traversal, non-APK, blank version name, bad SHA-256
-    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "http://teil-household-2611.web.app/updates/a.apk")))
-    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "https://evil.example/updates/a.apk")))
-    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "https://teil-household-2611.web.app/updates/../a.apk")))
-    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "https://teil-household-2611.web.app/updates/a.zip")))
+    // Reject HTTP, other GitHub repo, path traversal, non-APK, blank version name, bad SHA-256
+    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "http://github.com/udaya2899/Teil/releases/download/latest/a.apk")))
+    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "https://github.com/other/repo/releases/download/latest/a.apk")))
+    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "https://github.com/udaya2899/Teil/releases/download/latest/../a.apk")))
+    assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(apkUrl = "https://github.com/udaya2899/Teil/releases/download/latest/a.zip")))
     assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(versionName = "   ")))
     assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(sha256 = "short")))
     assertFalse(AppUpdateValidator.isUpdateAvailable(1, manifest.copy(sha256 = validHash.dropLast(1) + "z")))

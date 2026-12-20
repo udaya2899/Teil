@@ -43,13 +43,13 @@ sealed interface AppUpdateUiState {
 }
 
 /**
- * Self-hosted in-app updater backed by Firebase Hosting (`latest.json` + signed APK).
- * Verifies host, HTTPS scheme, and SHA-256 checksum before launching the Android package installer.
+ * Self-hosted in-app updater backed by public GitHub Releases (`latest.json` + signed APK).
+ * Verifies URL prefix, HTTPS scheme, and SHA-256 checksum before launching the Android package installer.
  */
 class AppUpdateManager(
   private val appContext: Context,
   private val manifestUrl: String = AppUpdateValidator.DEFAULT_MANIFEST_URL,
-  private val allowedHost: String = AppUpdateValidator.DEFAULT_UPDATE_HOST,
+  private val allowedApkPrefix: String = AppUpdateValidator.DEFAULT_ALLOWED_APK_PREFIX,
   private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
   private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -88,7 +88,7 @@ class AppUpdateManager(
     checkJob = scope.launch {
       val manifest = runCatching { fetchManifest() }.getOrNull()
       prefs.edit().putLong(KEY_LAST_CHECK_MS, nowMs).apply()
-      if (manifest != null && AppUpdateValidator.isUpdateAvailable(currentVersionCode, manifest, allowedHost)) {
+      if (manifest != null && AppUpdateValidator.isUpdateAvailable(currentVersionCode, manifest, allowedApkPrefix)) {
         _uiState.value = AppUpdateUiState.Available(manifest)
       }
     }
@@ -108,7 +108,7 @@ class AppUpdateManager(
             manifest == null -> {
               _uiState.value = AppUpdateUiState.Failed("Could not read update info.")
             }
-            AppUpdateValidator.isUpdateAvailable(currentVersionCode, manifest, allowedHost) -> {
+            AppUpdateValidator.isUpdateAvailable(currentVersionCode, manifest, allowedApkPrefix) -> {
               _uiState.value = AppUpdateUiState.Available(manifest)
             }
             else -> {
@@ -123,7 +123,7 @@ class AppUpdateManager(
   }
 
   fun downloadUpdate(manifest: AppUpdateManifest) {
-    if (!AppUpdateValidator.isAllowedApkUrl(manifest.apkUrl, allowedHost) ||
+    if (!AppUpdateValidator.isAllowedApkUrl(manifest.apkUrl, allowedApkPrefix) ||
       !AppUpdateValidator.isValidSha256(manifest.sha256)
     ) {
       _uiState.value = AppUpdateUiState.Failed("Update details could not be verified.")
@@ -147,6 +147,7 @@ class AppUpdateManager(
       runCatching {
         val connection = (URL(manifest.apkUrl).openConnection() as HttpURLConnection).apply {
           requestMethod = "GET"
+          instanceFollowRedirects = true
           connectTimeout = 15_000
           readTimeout = 60_000
           setRequestProperty("Cache-Control", "no-cache")
@@ -266,6 +267,7 @@ class AppUpdateManager(
   private fun fetchManifest(): AppUpdateManifest? {
     val connection = (URL(manifestUrl).openConnection() as HttpURLConnection).apply {
       requestMethod = "GET"
+      instanceFollowRedirects = true
       connectTimeout = 10_000
       readTimeout = 15_000
       setRequestProperty("Cache-Control", "no-cache")

@@ -4,7 +4,6 @@
 .firebase/
 **/build/
 /local.properties
-/hosting-dist/
 keystore.properties
 *.jks
 *.keystore
