@@ -26,18 +26,23 @@ Teil keeps a shared record of physical and cognitive chores and suggests what to
 - `app/` — Jetpack Compose UI, Glance home-screen widgets (`Next up` and `Quick log`), and local-first Firestore sync (`SyncedHouseholdStore`).
 - `firestore.rules` — Cloud Firestore Security Rules enforcing household isolation, private per-member costs, author-only contribution edits, and non-self-approvable proposals.
 - `docs/` — [PRD](docs/PRD.md), [architecture decision records](docs/adr/), and [research notes](docs/research.md).
+- [AGENTS.md](AGENTS.md) — Architecture, invariants, traps, and implemented-vs-planned status for contributors and agents.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Local environment setup, tests, debugging helpers, and optional dev Firebase setup.
 - [CONTEXT.md](CONTEXT.md) — Fixed domain vocabulary.
 - [DESIGN.md](DESIGN.md) — Munich '72 visual design system and typography rules.
 
 ## Building and testing
 
-Requires Android SDK (API 37) and JDK 17 or 21.
+Requires JDK 17 (`jvmToolchain(17)`), Android SDK API 37 (`compileSdk = 37`, `minSdk = 31`) configured via `ANDROID_HOME` or a git-ignored `local.properties` (`sdk.dir=...`), and Node.js for Firestore rules tests (emulator requires Java 21+).
 
 ```bash
 # Run pure-Kotlin domain tests and Android unit tests
 ./gradlew :domain:test :app:testDebugUnitTest
 
-# Run instrumented end-to-end UI tests (requires a connected device or emulator)
+# Run Firestore security rules emulator tests
+npm --prefix firestore-tests test
+
+# Run instrumented end-to-end UI tests (requires an authorized device or emulator, API 31+)
 ./gradlew :app:connectedDebugAndroidTest
 
 # Build a signed, R8-minified release APK
@@ -46,7 +51,9 @@ Requires Android SDK (API 37) and JDK 17 or 21.
 
 To sign release builds with a custom keystore instead of the local Android debug key, create a git-ignored `keystore.properties` at the repo root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
 
-### Deploying Firestore rules
+### Firebase project
+
+End users share the hosted multi-tenant Firebase backend (`teil-household-2611`), with each household isolated by [`firestore.rules`](firestore.rules) — no Firebase setup is required to install and use the APK. Local contributions run against offline preview and the Firestore emulator; see [CONTRIBUTING.md](CONTRIBUTING.md) for optional dev/staging or self-hosted Firebase setup.
 
 ```bash
 npx -y firebase-tools@latest deploy --only firestore

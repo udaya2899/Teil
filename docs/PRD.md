@@ -1,5 +1,8 @@
 # Teil — Product Requirements
 
+> [!NOTE]
+> This document is the target v1/future product specification. For the live implemented-vs-planned status matrix, see [AGENTS.md](../AGENTS.md).
+
 Personal (never-monetized) Android app for a two-person neurodivergent household (ADHD + AuDHD). Glossary: [CONTEXT.md](../CONTEXT.md) · ADRs: [docs/adr](./adr/) · Evidence: [research.md](./research.md)
 
 ## Design principles

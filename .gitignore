@@ -17,3 +17,5 @@ keystore.properties
 /captures
 .externalNativeBuild
 .cxx
+firestore-tests/node_modules/
+firestore-tests/firestore-debug.log
