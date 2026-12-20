@@ -7,6 +7,7 @@ import app.teil.domain.ChorePictogram
 import app.teil.domain.Contribution
 import app.teil.domain.ContributionOrigin
 import app.teil.domain.CostReaction
+import app.teil.domain.DAY_MS
 import app.teil.domain.HouseholdEngine
 import app.teil.domain.HouseholdState
 import app.teil.domain.Invitation
@@ -20,8 +21,6 @@ import app.teil.domain.SensoryProfile
 import app.teil.domain.Step
 import app.teil.domain.WeightSize
 import kotlin.math.max
-
-private const val DAY_MS = 86_400_000L
 
 /**
  * Exact Firestore document mappers matching every field name, type, and size constraint
@@ -73,6 +72,14 @@ internal object FirestoreMappers {
     createdByUid: String,
     archived: Boolean = false,
     nowMs: Long,
+  ): Map<String, Any> = choreUpdateMap(chore, archived = archived, nowMs = nowMs) + mapOf(
+    "createdByUid" to createdByUid,
+  )
+
+  fun choreUpdateMap(
+    chore: Chore,
+    archived: Boolean = false,
+    nowMs: Long,
   ): Map<String, Any> = mapOf(
     "id" to chore.id.take(128),
     "name" to chore.name.trim().take(80).ifEmpty { "Chore" },
@@ -84,7 +91,6 @@ internal object FirestoreMappers {
     "asNeeded" to chore.isAsNeeded,
     "steps" to chore.steps.take(20).map { it.label.take(120) },
     "archived" to archived,
-    "createdByUid" to createdByUid,
     "updatedAtEpochMs" to nowMs,
   )
 
@@ -100,7 +106,7 @@ internal object FirestoreMappers {
       RoundStatus.CLAIMED -> "CLAIMED"
       RoundStatus.DONE -> "DONE"
       RoundStatus.SKIPPED -> "SKIPPED"
-      RoundStatus.READY, RoundStatus.SUGGESTED -> "READY"
+      RoundStatus.READY, RoundStatus.SUGGESTED, RoundStatus.UPCOMING -> "READY"
     }
     val completedIndices = round.steps.mapIndexedNotNull { idx, step -> if (step.checked) idx else null }
     return mapOf(
@@ -139,16 +145,17 @@ internal object FirestoreMappers {
 
   fun proposalCreateMap(
     proposal: Proposal,
-    choreId: String,
-    proposedSteps: List<String>,
     nowMs: Long,
   ): Map<String, Any> = mapOf(
     "id" to proposal.id.take(128),
-    "choreId" to choreId.take(64),
+    "choreId" to proposal.choreId.orEmpty().take(64),
     "title" to proposal.title.trim().take(80),
     "summary" to proposal.summary.trim().take(200),
     "proposedByUid" to proposal.proposedByMemberId,
-    "proposedSteps" to proposedSteps.take(20),
+    "proposedSteps" to proposal.proposedSteps.orEmpty().take(20).map { it.take(120) },
+    "changesSteps" to (proposal.proposedSteps != null),
+    "proposedWeight" to (proposal.proposedWeight?.name ?: ""),
+    "proposedIntervalDays" to (proposal.proposedIntervalDays ?: -1),
     "expiresAtEpochMs" to (nowMs + proposal.expiresInDays.coerceAtLeast(1) * DAY_MS),
     "status" to "OPEN",
     "resolvedByUid" to "",
@@ -312,14 +319,22 @@ internal object FirestoreMappers {
         return@mapNotNull null
       }
       val claimedBy = (data["claimedByUid"] as? String).orEmpty().ifBlank { null }
-      val status = if (rawStatus == "CLAIMED" && claimedBy != null) RoundStatus.CLAIMED else RoundStatus.READY
       val completedIndices = (data["completedStepIndices"] as? List<*>)
         ?.mapNotNull { (it as? Number)?.toInt() }
         ?.toSet()
         .orEmpty()
       val readySinceMs = (data["readySinceEpochMs"] as? Number)?.toLong() ?: nowMs
-      val readySinceLabel = (data["readySinceLabel"] as? String).orEmpty().ifBlank {
-        relativeReadyLabel(readySinceMs, nowMs)
+      val status = when {
+        rawStatus == "CLAIMED" && claimedBy != null -> RoundStatus.CLAIMED
+        readySinceMs > nowMs -> RoundStatus.UPCOMING
+        else -> RoundStatus.READY
+      }
+      val readySinceLabel = if (status == RoundStatus.UPCOMING) {
+        ""
+      } else {
+        (data["readySinceLabel"] as? String).orEmpty().ifBlank {
+          relativeReadyLabel(readySinceMs, nowMs)
+        }
       }
       val invitedBy = (data["invitedTogetherByUid"] as? String).orEmpty()
       if (invitedBy.isNotBlank() && invitedBy != myUid && activeInvitation == null) {
@@ -341,6 +356,7 @@ internal object FirestoreMappers {
         readySinceLabel = readySinceLabel,
         reasonHint = if (chore.personalCost == CostReaction.EASY) "Easy last time" else null,
         steps = chore.steps.mapIndexed { idx, step -> step.copy(checked = idx in completedIndices) },
+        readyAtEpochMs = readySinceMs,
       )
     }
 
@@ -392,14 +408,32 @@ internal object FirestoreMappers {
       if (expiresAt <= nowMs) return@mapNotNull null
       val expiresInDays = max(1, ((expiresAt - nowMs) / DAY_MS).toInt())
       val choreId = (data["choreId"] as? String).orEmpty().ifBlank { null }
+      val changesSteps = (data["changesSteps"] as? Boolean) ?: false
+      val proposedSteps = if (changesSteps) {
+        (data["proposedSteps"] as? List<*>)?.mapNotNull { it as? String }?.map { it.take(120) }.orEmpty()
+      } else {
+        null
+      }
+      val rawWeight = (data["proposedWeight"] as? String).orEmpty()
+      val proposedWeight = if (rawWeight.isNotEmpty()) {
+        runCatching { WeightSize.valueOf(rawWeight) }.getOrNull()
+      } else {
+        null
+      }
+      val rawInterval = (data["proposedIntervalDays"] as? Number)?.toInt() ?: -1
+      val proposedIntervalDays = if (rawInterval >= 0) rawInterval else null
+      val hasPayload = proposedWeight != null || proposedIntervalDays != null || proposedSteps != null
       Proposal(
         id = id,
-        kind = ProposalKind.STEPS,
+        kind = if (hasPayload) ProposalKind.CHORE_CHANGE else ProposalKind.STEPS,
         title = title,
         summary = summary,
         proposedByMemberId = proposedBy,
         expiresInDays = expiresInDays,
         choreId = choreId,
+        proposedWeight = proposedWeight,
+        proposedIntervalDays = proposedIntervalDays,
+        proposedSteps = proposedSteps,
       )
     }
 

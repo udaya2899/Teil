@@ -61,7 +61,9 @@ private val RoundIdParam = ActionParameters.Key<String>("round_id")
  */
 class NextUpWidget : GlanceAppWidget() {
   override suspend fun provideGlance(context: Context, id: GlanceId) {
-    val state = TeilApplication.storeFrom(context).state.value
+    val store = TeilApplication.storeFrom(context)
+    store.dispatch(HouseholdAction.RefreshDueRounds)
+    val state = store.state.value
     val nextRound = state.nextUpRound
     provideContent {
       GlanceTheme {

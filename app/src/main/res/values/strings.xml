@@ -68,7 +68,6 @@
     <string name="round_weight_medium">Medium weight</string>
     <string name="round_weight_large">Large weight</string>
     <string name="round_steps_heading">Shared steps</string>
-    <string name="round_propose_step_change">Propose step change</string>
     <string name="round_focus_mode">Focus mode</string>
     <string name="round_invite_together">Invite %1$s</string>
     <string name="round_skip">Skip this time</string>
@@ -77,7 +76,6 @@
     <string name="round_focus_next_step">Next step</string>
     <string name="round_focus_finish">Mark round done</string>
     <string name="round_focus_close">Leave focus</string>
-    <string name="round_step_proposed_snackbar">Step proposal sent to %1$s</string>
     <string name="round_skipped_snackbar">Skipped %1$s for now</string>
     <string name="round_outside_snackbar">Closed %1$s · no contribution</string>
     <string name="round_invited_snackbar">Invited %1$s to %2$s</string>
@@ -226,8 +224,9 @@
     <string name="invite_sheet_rotate">New code</string>
     <string name="invite_sheet_code_rotated">Generated a fresh invite code</string>
 
-    <!-- Add Chore sheet -->
+    <!-- Add / Edit / Manage Chore sheets -->
     <string name="rounds_add_chore">New chore</string>
+    <string name="rounds_all_chores">All chores (%1$d)</string>
     <string name="add_chore_title">New chore</string>
     <string name="add_chore_name_label">Chore name</string>
     <string name="add_chore_name_placeholder">e.g. Clean the coffee machine</string>
@@ -242,6 +241,46 @@
     <string name="add_chore_steps_placeholder">Empty tray\nRun rinse cycle</string>
     <string name="add_chore_submit">Add chore</string>
     <string name="add_chore_snackbar">Added %1$s</string>
+    <string name="chore_list_title">All chores</string>
+    <string name="chore_list_empty">No chores yet.</string>
+    <string name="chore_open_manage">Edit or remove chore</string>
+    <string name="chore_edit_title">Edit chore</string>
+    <string name="chore_edit_submit">Save changes</string>
+    <string name="chore_edit_agreement_note">Weight, how often and steps are shared standards. Changes go to %1$s to agree.</string>
+    <string name="chore_edit_saved_snackbar">Saved %1$s</string>
+    <string name="chore_edit_proposed_snackbar">Saved. Shared changes sent to %1$s to agree</string>
+    <string name="chore_raise_round">Needs doing now</string>
+    <string name="chore_raise_snackbar">Round raised: %1$s</string>
+    <string name="chore_remove">Remove chore</string>
+    <string name="chore_remove_confirm_body">Remove “%1$s” for everyone? Open rounds close quietly; past contributions stay in the ledger.</string>
+    <string name="chore_remove_confirm_cta">Remove for everyone</string>
+    <string name="chore_remove_keep">Keep it</string>
+    <string name="chore_removed_snackbar">Removed %1$s</string>
+    <string name="chore_status_open">Round open now</string>
+    <string name="chore_status_next_today">Next round today</string>
+    <string name="chore_status_next_tomorrow">Next round tomorrow</string>
+    <string name="chore_status_next_days">Next round in %1$d days</string>
+    <string name="chore_status_as_needed">As needed</string>
+    <string name="chore_status_none">No round planned</string>
+    <string name="chore_cadence_daily">Daily</string>
+    <string name="chore_cadence_every_days">Every %1$d days</string>
+    <string name="chore_cadence_weekly">Weekly</string>
+    <string name="chore_cadence_fortnightly">Fortnightly</string>
+    <string name="chore_cadence_monthly">Monthly</string>
+    <string name="chore_steps_heading">Steps</string>
+
+    <!-- Account -->
+    <string name="household_account_heading">Account</string>
+    <string name="household_exit_preview">Leave preview and set up Teil</string>
+    <string name="household_exit_preview_title">Leave offline preview?</string>
+    <string name="household_exit_preview_body">This clears the sample household so you can start or join your own.</string>
+    <string name="household_exit_preview_confirm">Leave preview</string>
+    <string name="household_leave">Leave household</string>
+    <string name="household_leave_title">Leave household?</string>
+    <string name="household_leave_body_multi">This removes you from the shared household on this phone. Other members keep the household and ledger.</string>
+    <string name="household_leave_body_solo">You\'re the only member. Leaving signs this phone out; if you linked an email you can sign back in later.</string>
+    <string name="household_leave_confirm">Leave</string>
+    <string name="action_cancel">Cancel</string>
 
     <!-- Hard limits sheet -->
     <string name="hard_limits_sheet_title">Your hard limits</string>

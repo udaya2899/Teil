@@ -63,6 +63,11 @@ interface HouseholdStore {
 
   fun enterLocalPreview() {}
 
+  fun exitLocalPreview() {}
+
+  suspend fun leaveHousehold(): Result<Unit> =
+    Result.failure(UnsupportedOperationException("Sync unavailable in this store"))
+
   fun exportHouseholdJson(): String = HouseholdEngine.encodeState(state.value)
 }
 

@@ -58,6 +58,7 @@ import app.teil.R
 import app.teil.data.OnboardingState
 import app.teil.data.SyncStatus
 import app.teil.domain.HouseholdAction
+import app.teil.domain.HouseholdEngine
 import app.teil.domain.HouseholdState
 import app.teil.domain.InviteLinkCodec
 import app.teil.domain.SampleHousehold
@@ -100,7 +101,7 @@ fun TeilApp(
   val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
   val linkedEmail by viewModel.linkedEmail.collectAsStateWithLifecycle()
 
-  when (onboarding) {
+  when (val currentOnboarding = onboarding) {
     OnboardingState.Loading -> {
       Box(
         modifier = Modifier
@@ -136,9 +137,12 @@ fun TeilApp(
         initialSheet = initialSheet,
         syncStatus = syncStatus,
         linkedEmail = linkedEmail,
+        isLocalDemo = currentOnboarding.isLocalDemo,
         onAction = viewModel::dispatch,
         onLinkEmail = viewModel::linkEmailAccount,
         onExportJson = viewModel::exportHouseholdJson,
+        onExitPreview = viewModel::exitLocalPreview,
+        onLeaveHousehold = viewModel::leaveHousehold,
       )
     }
   }
@@ -151,9 +155,12 @@ fun TeilAppContent(
   initialSheet: ActiveSheet? = null,
   syncStatus: SyncStatus = SyncStatus.LOCAL_ONLY,
   linkedEmail: String? = null,
+  isLocalDemo: Boolean = true,
   onAction: (HouseholdAction) -> Unit,
   onLinkEmail: suspend (email: String, password: String) -> Result<Unit> = { _, _ -> Result.failure(UnsupportedOperationException()) },
   onExportJson: () -> String = { "" },
+  onExitPreview: (() -> Unit)? = null,
+  onLeaveHousehold: (suspend () -> Result<Unit>)? = null,
 ) {
   var currentDestination by rememberSaveable { mutableStateOf(initialTab) }
   var activeSheet by remember { mutableStateOf(initialSheet) }
@@ -191,9 +198,18 @@ fun TeilAppContent(
       is HouseholdAction.CloseByOutsideHelp -> state.rounds.firstOrNull { it.id == action.roundId }?.chore?.name
       else -> null
     }
-    val choreName = (action as? HouseholdAction.LogChore)?.let { a ->
-      state.chores.firstOrNull { it.id == a.choreId }?.name
+    val choreName = when (action) {
+      is HouseholdAction.LogChore -> state.chores.firstOrNull { it.id == action.choreId }?.name
+      is HouseholdAction.ArchiveChore -> state.chores.firstOrNull { it.id == action.choreId }?.name
+      is HouseholdAction.UpdateChore -> action.name.trim().ifEmpty {
+        state.chores.firstOrNull { it.id == action.choreId }?.name
+      }
+      is HouseholdAction.RaiseRound -> state.chores.firstOrNull { it.id == action.choreId }?.name
+      else -> null
     }
+    val choreChangeNeedsAgreement = (action as? HouseholdAction.UpdateChore)?.let {
+      HouseholdEngine.choreChangeNeedsAgreement(state, it)
+    } == true
     val proposal = (action as? HouseholdAction.ResolveProposal)?.let { a ->
       state.proposals.firstOrNull { it.id == a.proposalId }
     }
@@ -216,9 +232,6 @@ fun TeilAppContent(
       is HouseholdAction.CloseByOutsideHelp -> roundName?.let {
         showSnackbar(context.getString(R.string.round_outside_snackbar, it), undoable = true)
       }
-      is HouseholdAction.ProposeStepChange -> {
-        showSnackbar(context.getString(R.string.round_step_proposed_snackbar, partnerName), undoable = false)
-      }
       is HouseholdAction.LogChore -> choreName?.let {
         showSnackbar(context.getString(R.string.now_done_snackbar, it), undoable = true)
       }
@@ -240,6 +253,19 @@ fun TeilAppContent(
       }
       is HouseholdAction.AddChore -> if (action.name.isNotBlank()) {
         showSnackbar(context.getString(R.string.add_chore_snackbar, action.name.trim()), undoable = false)
+      }
+      is HouseholdAction.ArchiveChore -> choreName?.let {
+        showSnackbar(context.getString(R.string.chore_removed_snackbar, it), undoable = true)
+      }
+      is HouseholdAction.UpdateChore -> {
+        if (choreChangeNeedsAgreement) {
+          showSnackbar(context.getString(R.string.chore_edit_proposed_snackbar, partnerName), undoable = false)
+        } else if (choreName != null) {
+          showSnackbar(context.getString(R.string.chore_edit_saved_snackbar, choreName), undoable = false)
+        }
+      }
+      is HouseholdAction.RaiseRound -> choreName?.let {
+        showSnackbar(context.getString(R.string.chore_raise_snackbar, it), undoable = true)
       }
       is HouseholdAction.RotateInviteCode -> {
         showSnackbar(context.getString(R.string.invite_sheet_code_rotated), undoable = false)
@@ -388,6 +414,7 @@ fun TeilAppContent(
                 onCapacityClick = { activeSheet = ActiveSheet.Capacity },
                 onRoundClick = { activeSheet = ActiveSheet.RoundDetail(it.id) },
                 onAddChore = { activeSheet = ActiveSheet.AddChore },
+                onOpenAllChores = { activeSheet = ActiveSheet.ChoreList },
                 onAction = ::dispatch,
               )
 
@@ -404,9 +431,13 @@ fun TeilAppContent(
                 onAction = ::dispatch,
                 syncStatus = syncStatus,
                 linkedEmail = linkedEmail,
+                isLocalDemo = isLocalDemo,
                 onInvitePartner = { activeSheet = ActiveSheet.InvitePartner },
                 onEditHardLimits = { activeSheet = ActiveSheet.HardLimits },
                 onLinkEmail = { activeSheet = ActiveSheet.LinkEmail },
+                onExitPreview = onExitPreview,
+                onLeaveHousehold = onLeaveHousehold,
+                onLeaveError = { msg -> showSnackbar(msg, undoable = false) },
                 onExportJson = {
                   val jsonText = onExportJson()
                   if (jsonText.isNotBlank()) {

@@ -14,7 +14,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,9 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -54,7 +50,6 @@ import app.teil.domain.Round
 import app.teil.domain.RoundStatus
 import app.teil.domain.SampleHousehold
 import app.teil.ui.components.PictogramTile
-import app.teil.ui.components.SharedMembersGlyph
 import app.teil.ui.components.WeightDots
 import app.teil.ui.theme.TeilTheme
 
@@ -66,6 +61,7 @@ fun RoundDetailSheetContent(
   onAction: (HouseholdAction) -> Unit,
   onStartFocus: () -> Unit,
   onInviteTogether: () -> Unit,
+  onOpenChore: () -> Unit = {},
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -188,27 +184,6 @@ fun RoundDetailSheetContent(
           )
         }
       }
-
-      TextButton(
-        onClick = {
-          onAction(HouseholdAction.ProposeStepChange(round.id))
-          onDismiss()
-        },
-        modifier = Modifier.heightIn(min = 48.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          SharedMembersGlyph(
-            firstColor = colors.memberOrange,
-            secondColor = colors.memberLilac,
-            size = 18.dp,
-          )
-          Text(stringResource(R.string.round_propose_step_change))
-        }
-      }
     }
 
     Spacer(Modifier.height(10.dp))
@@ -250,6 +225,16 @@ fun RoundDetailSheetContent(
       Text(
         text = stringResource(R.string.round_outside_help),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+
+    TextButton(
+      onClick = onOpenChore,
+      modifier = Modifier.heightIn(min = 48.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.chore_open_manage),
+        color = MaterialTheme.colorScheme.primary,
       )
     }
   }
@@ -361,6 +346,7 @@ fun RoundDetailSheetPreview() {
         onAction = {},
         onStartFocus = {},
         onInviteTogether = {},
+        onOpenChore = {},
         onDismiss = {},
         modifier = Modifier.padding(top = 16.dp),
       )

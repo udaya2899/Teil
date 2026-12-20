@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -27,6 +28,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,14 +62,22 @@ fun HouseholdScreen(
   onAction: (HouseholdAction) -> Unit,
   syncStatus: SyncStatus = SyncStatus.LOCAL_ONLY,
   linkedEmail: String? = null,
+  isLocalDemo: Boolean = false,
   onInvitePartner: (() -> Unit)? = null,
   onEditHardLimits: (() -> Unit)? = null,
   onLinkEmail: (() -> Unit)? = null,
   onExportJson: (() -> Unit)? = null,
+  onExitPreview: (() -> Unit)? = null,
+  onLeaveHousehold: (suspend () -> Result<Unit>)? = null,
+  onLeaveError: ((String) -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val colors = TeilTheme.colors
   val partnerName = state.otherMembers.firstOrNull()?.name ?: "your household"
+  val scope = rememberCoroutineScope()
+  var showExitPreviewDialog by remember { mutableStateOf(false) }
+  var showLeaveDialog by remember { mutableStateOf(false) }
+  var isLeaving by remember { mutableStateOf(false) }
 
   Column(
     modifier = modifier
@@ -501,9 +516,112 @@ fun HouseholdScreen(
           }
         }
       }
+
+      if ((isLocalDemo && onExitPreview != null) || (!isLocalDemo && onLeaveHousehold != null)) {
+        Spacer(Modifier.height(18.dp))
+        HorizontalDivider(color = colors.hairline)
+        Spacer(Modifier.height(18.dp))
+
+        Text(
+          text = stringResource(R.string.household_account_heading),
+          style = MaterialTheme.typography.titleLarge,
+          color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(12.dp))
+
+        if (isLocalDemo && onExitPreview != null) {
+          Button(
+            onClick = { showExitPreviewDialog = true },
+            modifier = Modifier.heightIn(min = 48.dp),
+            shape = RoundedCornerShape(24.dp),
+          ) {
+            Text(stringResource(R.string.household_exit_preview))
+          }
+        } else if (onLeaveHousehold != null) {
+          OutlinedButton(
+            onClick = { showLeaveDialog = true },
+            enabled = !isLeaving,
+            modifier = Modifier.heightIn(min = 48.dp),
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+          ) {
+            Text(stringResource(R.string.household_leave))
+          }
+        }
+      }
     }
 
     Spacer(Modifier.height(96.dp))
+  }
+
+  if (showExitPreviewDialog && onExitPreview != null) {
+    AlertDialog(
+      onDismissRequest = { showExitPreviewDialog = false },
+      title = { Text(stringResource(R.string.household_exit_preview_title)) },
+      text = { Text(stringResource(R.string.household_exit_preview_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showExitPreviewDialog = false
+            onExitPreview()
+          },
+          modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.household_exit_preview_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(
+          onClick = { showExitPreviewDialog = false },
+          modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.action_cancel))
+        }
+      },
+    )
+  }
+
+  if (showLeaveDialog && onLeaveHousehold != null) {
+    AlertDialog(
+      onDismissRequest = { if (!isLeaving) showLeaveDialog = false },
+      title = { Text(stringResource(R.string.household_leave_title)) },
+      text = {
+        Text(
+          stringResource(
+            if (state.members.size <= 1) R.string.household_leave_body_solo
+            else R.string.household_leave_body_multi,
+          ),
+        )
+      },
+      confirmButton = {
+        TextButton(
+          enabled = !isLeaving,
+          onClick = {
+            showLeaveDialog = false
+            isLeaving = true
+            scope.launch {
+              onLeaveHousehold()
+                .onFailure { err ->
+                  isLeaving = false
+                  onLeaveError?.invoke(err.message ?: "Could not leave household.")
+                }
+            }
+          },
+          modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.household_leave_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(
+          enabled = !isLeaving,
+          onClick = { showLeaveDialog = false },
+          modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.action_cancel))
+        }
+      },
+    )
   }
 }
 

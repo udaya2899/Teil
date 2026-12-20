@@ -11,6 +11,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.KETTLE,
     weight = WeightSize.MEDIUM,
     estimatedMinutes = 10,
+    intervalDays = 30,
     personalCost = CostReaction.EASY,
     steps = listOf(
       Step("s1", "Add citric acid and fill halfway"),
@@ -26,6 +27,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.DENTIST,
     weight = WeightSize.MEDIUM,
     estimatedMinutes = 15,
+    isAsNeeded = true,
     personalCost = CostReaction.DRAINING,
   )
 
@@ -36,6 +38,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.PLANTS,
     weight = WeightSize.SMALL,
     estimatedMinutes = 5,
+    intervalDays = 4,
     personalCost = CostReaction.EASY,
     steps = listOf(
       Step("p1", "Check soil in living room"),
@@ -50,6 +53,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.KEEP_TIDY,
     weight = WeightSize.SMALL,
     estimatedMinutes = 10,
+    intervalDays = 14,
     personalCost = CostReaction.OKAY,
     steps = listOf(
       Step("kt1", "Check any paused intervals"),
@@ -64,6 +68,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.MAIL,
     weight = WeightSize.MEDIUM,
     estimatedMinutes = 12,
+    intervalDays = 7,
     personalCost = CostReaction.OKAY,
   )
 
@@ -74,6 +79,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.DISHES,
     weight = WeightSize.SMALL,
     estimatedMinutes = 6,
+    intervalDays = 2,
     personalCost = CostReaction.EASY,
   )
 
@@ -84,6 +90,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.LAUNDRY,
     weight = WeightSize.MEDIUM,
     estimatedMinutes = 15,
+    intervalDays = 4,
     personalCost = CostReaction.OKAY,
   )
 
@@ -94,6 +101,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.GROCERIES,
     weight = WeightSize.LARGE,
     estimatedMinutes = 35,
+    intervalDays = 7,
     personalCost = CostReaction.OKAY,
   )
 
@@ -104,6 +112,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.BIN,
     weight = WeightSize.MEDIUM,
     estimatedMinutes = 10,
+    intervalDays = 30,
     personalCost = CostReaction.OKAY,
   )
 
@@ -114,6 +123,7 @@ object SampleHousehold {
     pictogram = ChorePictogram.MAIL,
     weight = WeightSize.LARGE,
     estimatedMinutes = 20,
+    isAsNeeded = true,
     personalCost = CostReaction.DRAINING,
   )
 
@@ -257,6 +267,8 @@ object SampleHousehold {
         summary = "Jo proposed adding \"Wipe the base dry\" so the counter stays clean.",
         proposedByMemberId = JO_ID,
         expiresInDays = 5,
+        choreId = kettle.id,
+        proposedSteps = kettle.steps.map { it.label } + "Wipe the base dry",
       ),
       Proposal(
         id = "prop-2",
@@ -265,6 +277,8 @@ object SampleHousehold {
         summary = "Mika proposed Medium to Large for phone-admin friction.",
         proposedByMemberId = MIKA_ID,
         expiresInDays = 6,
+        choreId = insurerCall.id,
+        proposedWeight = WeightSize.LARGE,
       ),
     ),
     activeInvitation = Invitation(

@@ -68,6 +68,7 @@ fun RoundsScreen(
   onCapacityClick: () -> Unit,
   onRoundClick: (Round) -> Unit,
   onAddChore: (() -> Unit)? = null,
+  onOpenAllChores: (() -> Unit)? = null,
   onAction: (HouseholdAction) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
@@ -218,17 +219,34 @@ fun RoundsScreen(
       }
     }
 
-    if (onAddChore != null) {
+    if (onAddChore != null || onOpenAllChores != null) {
       Spacer(Modifier.height(16.dp))
-      OutlinedButton(
-        onClick = onAddChore,
+      Row(
         modifier = Modifier
-          .padding(horizontal = 20.dp)
-          .heightIn(min = 48.dp),
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+          .fillMaxWidth()
+          .padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Text(stringResource(R.string.rounds_add_chore))
+        if (onAddChore != null) {
+          OutlinedButton(
+            onClick = onAddChore,
+            modifier = Modifier.heightIn(min = 48.dp),
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+          ) {
+            Text(stringResource(R.string.rounds_add_chore))
+          }
+        }
+        if (onOpenAllChores != null) {
+          OutlinedButton(
+            onClick = onOpenAllChores,
+            modifier = Modifier.heightIn(min = 48.dp),
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+          ) {
+            Text(stringResource(R.string.rounds_all_chores, state.chores.size))
+          }
+        }
       }
     }
 

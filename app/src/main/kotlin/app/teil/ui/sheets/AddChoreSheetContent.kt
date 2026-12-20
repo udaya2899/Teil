@@ -1,5 +1,6 @@
 package app.teil.ui.sheets
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.teil.R
+import app.teil.domain.Chore
 import app.teil.domain.ChoreKind
 import app.teil.domain.ChorePictogram
 import app.teil.domain.HouseholdAction
@@ -46,14 +48,115 @@ fun AddChoreSheetContent(
   onAdd: (HouseholdAction.AddChore) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  ChoreFormContent(
+    initial = null,
+    title = stringResource(R.string.add_chore_title),
+    submitLabel = stringResource(R.string.add_chore_submit),
+    agreementNote = null,
+    onSubmit = { name, kind, pictogram, weight, minutes, intervalDays, isAsNeeded, steps ->
+      onAdd(
+        HouseholdAction.AddChore(
+          name = name,
+          kind = kind,
+          pictogram = pictogram,
+          weight = weight,
+          estimatedMinutes = minutes,
+          intervalDays = intervalDays,
+          isAsNeeded = isAsNeeded,
+          steps = steps,
+        ),
+      )
+    },
+    modifier = modifier,
+  )
+}
+
+@Composable
+fun EditChoreSheetContent(
+  chore: Chore,
+  partnerName: String?,
+  onSave: (HouseholdAction.UpdateChore) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val agreementNote = partnerName?.let { stringResource(R.string.chore_edit_agreement_note, it) }
+  ChoreFormContent(
+    initial = chore,
+    title = stringResource(R.string.chore_edit_title),
+    submitLabel = stringResource(R.string.chore_edit_submit),
+    agreementNote = agreementNote,
+    onSubmit = { name, kind, pictogram, weight, minutes, intervalDays, isAsNeeded, steps ->
+      onSave(
+        HouseholdAction.UpdateChore(
+          choreId = chore.id,
+          name = name,
+          kind = kind,
+          pictogram = pictogram,
+          estimatedMinutes = minutes,
+          weight = weight,
+          intervalDays = intervalDays,
+          isAsNeeded = isAsNeeded,
+          steps = steps,
+        ),
+      )
+    },
+    modifier = modifier,
+  )
+}
+
+@Composable
+private fun ChoreFormContent(
+  initial: Chore?,
+  title: String,
+  submitLabel: String,
+  agreementNote: String?,
+  onSubmit: (
+    name: String,
+    kind: ChoreKind,
+    pictogram: ChorePictogram,
+    weight: WeightSize,
+    estimatedMinutes: Int,
+    intervalDays: Int,
+    isAsNeeded: Boolean,
+    steps: List<String>,
+  ) -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val colors = TeilTheme.colors
-  var name by remember { mutableStateOf("") }
-  var kind by remember { mutableStateOf(ChoreKind.PHYSICAL) }
-  var pictogram by remember { mutableStateOf(ChorePictogram.DISHES) }
-  var weight by remember { mutableStateOf(WeightSize.SMALL) }
-  var minutes by remember { mutableIntStateOf(10) }
-  var intervalDays by remember { mutableIntStateOf(7) }
-  var stepsRaw by remember { mutableStateOf("") }
+  var name by remember(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
+  var kind by remember(initial?.id) { mutableStateOf(initial?.kind ?: ChoreKind.PHYSICAL) }
+  var pictogram by remember(initial?.id) { mutableStateOf(initial?.pictogram ?: ChorePictogram.DISHES) }
+  var weight by remember(initial?.id) { mutableStateOf(initial?.weight ?: WeightSize.SMALL) }
+  var minutes by remember(initial?.id) { mutableIntStateOf(initial?.estimatedMinutes ?: 10) }
+  var intervalDays by remember(initial?.id) {
+    mutableIntStateOf(
+      when {
+        initial == null -> 7
+        initial.isAsNeeded || initial.intervalDays <= 0 -> 0
+        else -> initial.intervalDays
+      },
+    )
+  }
+  var stepsRaw by remember(initial?.id) {
+    mutableStateOf(initial?.steps?.joinToString("\n") { it.label }.orEmpty())
+  }
+
+  val minuteOptions = remember(initial?.estimatedMinutes) {
+    buildList {
+      addAll(listOf(5, 10, 15, 20, 30, 45, 60))
+      if (initial != null && initial.estimatedMinutes > 0 && initial.estimatedMinutes !in this) {
+        add(initial.estimatedMinutes)
+      }
+    }.sorted()
+  }
+
+  val cadenceOptions = remember(initial?.intervalDays, initial?.isAsNeeded) {
+    buildList {
+      addAll(listOf(1, 2, 3, 7, 14, 30))
+      if (initial != null && !initial.isAsNeeded && initial.intervalDays > 0 && initial.intervalDays !in this) {
+        add(initial.intervalDays)
+      }
+    }.sorted() + 0
+  }
 
   val chipColors = FilterChipDefaults.filterChipColors(
     selectedContainerColor = colors.navIndicator,
@@ -70,7 +173,7 @@ fun AddChoreSheetContent(
       .padding(bottom = 24.dp),
   ) {
     Text(
-      text = stringResource(R.string.add_chore_title),
+      text = title,
       style = MaterialTheme.typography.headlineMedium,
       color = MaterialTheme.colorScheme.onSurface,
     )
@@ -137,7 +240,10 @@ fun AddChoreSheetContent(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(6.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
       WeightSize.entries.forEach { size ->
         FilterChip(
           selected = weight == size,
@@ -164,8 +270,11 @@ fun AddChoreSheetContent(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(6.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      listOf(5, 10, 20, 30).forEach { mins ->
+    Row(
+      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      minuteOptions.forEach { mins ->
         FilterChip(
           selected = minutes == mins,
           onClick = { minutes = mins },
@@ -187,16 +296,11 @@ fun AddChoreSheetContent(
       modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      listOf(
-        3 to R.string.add_chore_cadence_3d,
-        7 to R.string.add_chore_cadence_7d,
-        14 to R.string.add_chore_cadence_14d,
-        0 to R.string.add_chore_cadence_as_needed,
-      ).forEach { (days, labelRes) ->
+      cadenceOptions.forEach { days ->
         FilterChip(
           selected = intervalDays == days,
           onClick = { intervalDays = days },
-          label = { Text(stringResource(labelRes)) },
+          label = { Text(cadenceChipLabel(days)) },
           colors = chipColors,
           modifier = Modifier.heightIn(min = 48.dp),
         )
@@ -214,28 +318,49 @@ fun AddChoreSheetContent(
       modifier = Modifier.fillMaxWidth(),
     )
 
+    if (agreementNote != null) {
+      Spacer(Modifier.height(14.dp))
+      Text(
+        text = agreementNote,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+          .fillMaxWidth()
+          .background(colors.cognitiveTint, RoundedCornerShape(10.dp))
+          .padding(horizontal = 14.dp, vertical = 10.dp),
+      )
+    }
+
     Spacer(Modifier.height(20.dp))
     Button(
       onClick = {
         val parsedSteps = stepsRaw.lines().map { it.trim() }.filter { it.isNotEmpty() }
-        onAdd(
-          HouseholdAction.AddChore(
-            name = name,
-            kind = kind,
-            pictogram = pictogram,
-            weight = weight,
-            estimatedMinutes = minutes,
-            intervalDays = intervalDays,
-            isAsNeeded = intervalDays == 0,
-            steps = parsedSteps,
-          ),
+        onSubmit(
+          name,
+          kind,
+          pictogram,
+          weight,
+          minutes,
+          intervalDays,
+          intervalDays == 0,
+          parsedSteps,
         )
       },
       enabled = name.isNotBlank(),
       modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
       shape = RoundedCornerShape(26.dp),
     ) {
-      Text(stringResource(R.string.add_chore_submit))
+      Text(submitLabel)
     }
   }
+}
+
+@Composable
+private fun cadenceChipLabel(days: Int): String = when (days) {
+  0 -> stringResource(R.string.add_chore_cadence_as_needed)
+  1 -> stringResource(R.string.chore_cadence_daily)
+  7 -> stringResource(R.string.add_chore_cadence_7d)
+  14 -> stringResource(R.string.add_chore_cadence_14d)
+  30 -> stringResource(R.string.chore_cadence_monthly)
+  else -> stringResource(R.string.chore_cadence_every_days, days)
 }

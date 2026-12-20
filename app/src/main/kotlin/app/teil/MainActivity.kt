@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import app.teil.domain.HouseholdAction
 import app.teil.ui.TeilApp
 import app.teil.ui.TeilDestination
 import app.teil.ui.theme.TeilTheme
@@ -51,5 +52,10 @@ class MainActivity : ComponentActivity() {
         )
       }
     }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    TeilApplication.storeFrom(this).dispatch(HouseholdAction.RefreshDueRounds)
   }
 }

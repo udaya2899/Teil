@@ -2,6 +2,8 @@ package app.teil.domain
 
 import kotlinx.serialization.Serializable
 
+const val DAY_MS = 86_400_000L
+
 @Serializable
 enum class ChoreKind {
   PHYSICAL,
@@ -100,6 +102,7 @@ data class Chore(
 
 @Serializable
 enum class RoundStatus {
+  UPCOMING,
   SUGGESTED,
   CLAIMED,
   READY,
@@ -117,7 +120,11 @@ data class Round(
   val readySinceLabel: String,
   val reasonHint: String? = null,
   val steps: List<Step> = chore.steps,
+  val readyAtEpochMs: Long = 0L,
 )
+
+fun Round.isOpen(): Boolean =
+  status == RoundStatus.READY || status == RoundStatus.SUGGESTED || status == RoundStatus.CLAIMED
 
 @Serializable
 enum class ContributionOrigin {
@@ -148,6 +155,7 @@ enum class ProposalKind {
   SHARE,
   INTERVAL,
   STEPS,
+  CHORE_CHANGE,
 }
 
 @Serializable
@@ -159,6 +167,9 @@ data class Proposal(
   val proposedByMemberId: String,
   val expiresInDays: Int,
   val choreId: String? = null,
+  val proposedWeight: WeightSize? = null,
+  val proposedIntervalDays: Int? = null,
+  val proposedSteps: List<String>? = null,
 )
 
 @Serializable
@@ -253,4 +264,10 @@ data class HouseholdState(
 
   val needsSustainedCapacityReview: Boolean
     get() = members.any { it.capacity != CapacityLevel.FULL && it.daysInCurrentCapacity >= 10 }
+
+  fun openRoundFor(choreId: String): Round? =
+    rounds.firstOrNull { it.chore.id == choreId && it.isOpen() }
+
+  fun upcomingRoundFor(choreId: String): Round? =
+    rounds.firstOrNull { it.chore.id == choreId && it.status == RoundStatus.UPCOMING }
 }

@@ -92,6 +92,9 @@ rules_version = '2';
 //   - summary: string (required, 1..200)
 //   - proposedByUid: string (required, 1..128, immutable)
 //   - proposedSteps: list (required, size <= 20)
+//   - proposedWeight: string (optional, in ['', 'SMALL', 'MEDIUM', 'LARGE'])
+//   - proposedIntervalDays: int (optional, -1..365; -1 means unchanged/unset)
+//   - changesSteps: bool (optional)
 //   - expiresAtEpochMs: int (required, > 0)
 //   - status: string (required, in ['OPEN', 'AGREED', 'DISMISSED'])
 //   - resolvedByUid: string (required, 0..128)
@@ -366,7 +369,23 @@ service cloud.firestore {
     }
 
     function isValidProposal(data, proposalId) {
-      let fields = [
+      let allowedFields = [
+        'id',
+        'choreId',
+        'title',
+        'summary',
+        'proposedByUid',
+        'proposedSteps',
+        'proposedWeight',
+        'proposedIntervalDays',
+        'changesSteps',
+        'expiresAtEpochMs',
+        'status',
+        'resolvedByUid',
+        'createdAtEpochMs',
+        'updatedAtEpochMs'
+      ];
+      let requiredFields = [
         'id',
         'choreId',
         'title',
@@ -379,8 +398,8 @@ service cloud.firestore {
         'createdAtEpochMs',
         'updatedAtEpochMs'
       ];
-      return hasOnlyAllowedFields(data, fields) &&
-        hasRequiredFields(data, fields) &&
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, requiredFields) &&
         isValidString(data.id, 1, 128) &&
         data.id == proposalId &&
         isValidString(data.choreId, 0, 64) &&
@@ -388,6 +407,14 @@ service cloud.firestore {
         isValidString(data.summary, 1, 200) &&
         isValidString(data.proposedByUid, 1, 128) &&
         isValidList(data.proposedSteps, 0, 20) &&
+        (!('proposedWeight' in data) ||
+          (data.proposedWeight is string &&
+            data.proposedWeight in ['', 'SMALL', 'MEDIUM', 'LARGE'])) &&
+        (!('proposedIntervalDays' in data) ||
+          (data.proposedIntervalDays is int &&
+            data.proposedIntervalDays >= -1 &&
+            data.proposedIntervalDays <= 365)) &&
+        (!('changesSteps' in data) || data.changesSteps is bool) &&
         isPositiveInt(data.expiresAtEpochMs) &&
         data.status in ['OPEN', 'AGREED', 'DISMISSED'] &&
         isValidString(data.resolvedByUid, 0, 128) &&

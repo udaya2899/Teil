@@ -2,8 +2,10 @@ package app.teil
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -11,10 +13,13 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.teil.data.LocalFileHouseholdStore
+import app.teil.domain.RoundStatus
 import app.teil.domain.SampleHousehold
+import app.teil.domain.isOpen
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -115,10 +120,18 @@ class TeilEndToEndJourneysTest {
     robot.waitUntilTextAppears(robot.str(R.string.round_steps_heading))
     robot.assertResDisplayed(R.string.round_steps_heading)
 
-    // Propose step change (ADR-0006) creates a self-authored proposal in Household
-    robot.tapRes(R.string.round_propose_step_change)
+    // Edit chore steps (ADR-0006) creates a self-authored proposal in Household
+    composeRule.onNodeWithText(robot.str(R.string.chore_open_manage)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    robot.tapRes(R.string.chore_edit_title)
+    composeRule.onNodeWithText(robot.str(R.string.add_chore_steps_label))
+      .performScrollTo()
+      .performTextReplacement("Check any paused intervals\nRetire chores you no longer do\nWipe the widget")
+    composeRule.waitForIdle()
+    composeRule.onNodeWithText(robot.str(R.string.chore_edit_submit)).performScrollTo().performClick()
+    composeRule.waitForIdle()
     robot.openTab(R.string.nav_household)
-    robot.assertDisplayed("Update steps for Keep Teil tidy")
+    robot.assertDisplayed("Change Keep Teil tidy")
     // Self-authored proposal shows Waiting + Withdraw, never unilateral Agree
     composeRule.onAllNodesWithText(robot.str(R.string.household_proposal_waiting, "Jo")).onFirst().assertIsDisplayed()
   }
@@ -287,11 +300,112 @@ class TeilEndToEndJourneysTest {
     val appContext = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     composeRule.waitUntil(3_000) {
       val reloaded = LocalFileHouseholdStore(appContext).state.value
-      reloaded.rounds.none { it.chore.name == "Descale the kettle" } &&
+      reloaded.rounds.none { it.chore.name == "Descale the kettle" && it.isOpen() } &&
+        reloaded.rounds.any { it.chore.name == "Descale the kettle" && it.status == RoundStatus.UPCOMING } &&
         reloaded.contributions.any { it.title == "Descale the kettle" }
     }
     val reloaded = LocalFileHouseholdStore(appContext).state.value
-    assertFalse(reloaded.rounds.any { it.chore.name == "Descale the kettle" })
+    assertFalse(reloaded.rounds.any { it.chore.name == "Descale the kettle" && it.isOpen() })
+    assertTrue(reloaded.rounds.any { it.chore.name == "Descale the kettle" && it.status == RoundStatus.UPCOMING })
     assertTrue(reloaded.contributions.any { it.title == "Descale the kettle" })
+  }
+
+  @Test
+  fun journey_removeChoreConfirmsRemovesFromRoundsAndQuickLogAndUndoRestores() {
+    robot.openTab(R.string.nav_rounds)
+    composeRule.onNodeWithText(robot.str(R.string.rounds_all_chores, 10)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    robot.assertResDisplayed(R.string.chore_list_title)
+
+    composeRule.onNode(hasText("Water the plants") and hasAnyAncestor(isDialog()))
+      .performScrollTo()
+      .performClick()
+    composeRule.waitForIdle()
+    composeRule.onNodeWithText(robot.str(R.string.chore_remove)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    robot.assertResDisplayed(R.string.chore_remove_confirm_body, "Water the plants")
+    composeRule.onNodeWithText(robot.str(R.string.chore_remove_confirm_cta)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+
+    robot.waitUntilTextDisappears("Water the plants")
+    robot.assertNotPresent("Water the plants")
+
+    // Undo restores it immediately
+    robot.tapRes(R.string.action_undo)
+    robot.waitUntilTextAppears("Water the plants")
+    robot.assertDisplayed("Water the plants")
+
+    // Remove again and confirm it is also absent from Quick Log
+    composeRule.onNodeWithText(robot.str(R.string.rounds_all_chores, 10)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    composeRule.onNode(hasText("Water the plants") and hasAnyAncestor(isDialog()))
+      .performScrollTo()
+      .performClick()
+    composeRule.waitForIdle()
+    composeRule.onNodeWithText(robot.str(R.string.chore_remove)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    composeRule.onNodeWithText(robot.str(R.string.chore_remove_confirm_cta)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    robot.waitUntilTextDisappears("Water the plants")
+
+    robot.openQuickLog()
+    robot.assertNotPresent("Water the plants")
+  }
+
+  @Test
+  fun journey_recurrenceSchedulesNextRoundAfterCompletion() {
+    robot.openTab(R.string.nav_rounds)
+    robot.tapText("Water the plants")
+    robot.tapRes(R.string.now_done)
+    robot.waitUntilTextDisappears("Water the plants")
+
+    composeRule.onNodeWithText(robot.str(R.string.rounds_all_chores, 10)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    composeRule.onNodeWithText(robot.str(R.string.chore_status_next_days, 4), substring = true)
+      .performScrollTo()
+      .assertIsDisplayed()
+  }
+
+  @Test
+  fun journey_editChoreRenamesImmediatelyOnNowScreen() {
+    robot.openTab(R.string.nav_rounds)
+    composeRule.onNodeWithText(robot.str(R.string.rounds_all_chores, 10)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    composeRule.onNode(hasText("Descale the kettle") and hasAnyAncestor(isDialog()))
+      .performScrollTo()
+      .performClick()
+    composeRule.waitForIdle()
+    robot.tapRes(R.string.chore_edit_title)
+
+    composeRule.onNodeWithText(robot.str(R.string.add_chore_name_label))
+      .performScrollTo()
+      .performTextReplacement("Descale kettle")
+    composeRule.waitForIdle()
+    composeRule.onNodeWithText(robot.str(R.string.chore_edit_submit)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+
+    robot.openTab(R.string.nav_now)
+    robot.waitUntilTextAppears("Descale kettle")
+    robot.assertDisplayed("Descale kettle")
+  }
+
+  @Test
+  fun journey_agreeToProposalAppliesStepChangeToRound() {
+    robot.openTab(R.string.nav_household)
+    robot.tapRes(R.string.household_proposal_agree)
+    robot.openTab(R.string.nav_now)
+    robot.tapText("Descale the kettle")
+    composeRule.onNodeWithText("Wipe the base dry").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  fun journey_leavePreviewReturnsToOnboarding() {
+    robot.openTab(R.string.nav_household)
+    composeRule.onNodeWithText(robot.str(R.string.household_exit_preview)).performScrollTo().performClick()
+    composeRule.waitForIdle()
+    robot.assertResDisplayed(R.string.household_exit_preview_title)
+    robot.tapRes(R.string.household_exit_preview_confirm)
+    robot.waitUntilTextAppears(robot.str(R.string.onboarding_tagline))
+    robot.assertResDisplayed(R.string.onboarding_tagline)
   }
 }

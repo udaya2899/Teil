@@ -48,5 +48,11 @@ class TeilViewModel(
     store.enterLocalPreview()
   }
 
+  fun exitLocalPreview() {
+    store.exitLocalPreview()
+  }
+
+  suspend fun leaveHousehold(): Result<Unit> = store.leaveHousehold()
+
   fun exportHouseholdJson(): String = store.exportHouseholdJson()
 }

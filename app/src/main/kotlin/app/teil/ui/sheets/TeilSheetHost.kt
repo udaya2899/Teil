@@ -17,6 +17,9 @@ sealed interface ActiveSheet {
   data class FocusMode(val roundId: String) : ActiveSheet
   data object QuickLog : ActiveSheet
   data object AddChore : ActiveSheet
+  data object ChoreList : ActiveSheet
+  data class ChoreDetail(val choreId: String) : ActiveSheet
+  data class EditChore(val choreId: String) : ActiveSheet
   data object Capacity : ActiveSheet
   data object CheckIn : ActiveSheet
   data object InvitePartner : ActiveSheet
@@ -78,6 +81,7 @@ fun TeilSheetHost(
               onInviteSent(round.chore.name)
               onDismiss()
             },
+            onOpenChore = { onOpenSheet(ActiveSheet.ChoreDetail(round.chore.id)) },
             onDismiss = onDismiss,
           )
         }
@@ -115,6 +119,49 @@ fun TeilSheetHost(
           onDismiss()
         },
       )
+
+      ActiveSheet.ChoreList -> ChoreListSheetContent(
+        state = state,
+        onSelectChore = { choreId -> onOpenSheet(ActiveSheet.ChoreDetail(choreId)) },
+        onAddChore = { onOpenSheet(ActiveSheet.AddChore) },
+      )
+
+      is ActiveSheet.ChoreDetail -> {
+        val chore = state.chores.firstOrNull { it.id == activeSheet.choreId }
+        if (chore == null) {
+          onDismiss()
+        } else {
+          ChoreDetailSheetContent(
+            chore = chore,
+            state = state,
+            onEdit = { onOpenSheet(ActiveSheet.EditChore(chore.id)) },
+            onRaiseRound = {
+              onAction(HouseholdAction.RaiseRound(chore.id))
+              onDismiss()
+            },
+            onArchive = {
+              onAction(HouseholdAction.ArchiveChore(chore.id))
+              onDismiss()
+            },
+          )
+        }
+      }
+
+      is ActiveSheet.EditChore -> {
+        val chore = state.chores.firstOrNull { it.id == activeSheet.choreId }
+        if (chore == null) {
+          onDismiss()
+        } else {
+          EditChoreSheetContent(
+            chore = chore,
+            partnerName = if (state.members.size > 1) partnerName else null,
+            onSave = { action ->
+              onAction(action)
+              onDismiss()
+            },
+          )
+        }
+      }
 
       ActiveSheet.Capacity -> CapacitySheetContent(
         state = state,
