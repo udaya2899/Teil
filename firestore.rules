@@ -1,0 +1,547 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Teil Household Chore App
+// ===============================================================
+//
+// Local-first household chore app synced via Cloud Firestore
+// (Standard edition). Auth uses Firebase Anonymous Auth with
+// optional email/password linking for reinstall recovery.
+//
+// Collection: households
+// Document ID: {householdId}
+// Fields:
+//   - name: string (required, 1..64) - household display name
+//   - paused: bool (required; must be false on create) - household pause flag
+//   - pausedSinceEpochMs: int (required, >= 0) - epoch ms when paused, or 0
+//   - memberUids: list<string> (required, size 1..10, unique) - member auth UIDs
+//   - inviteCode: string (required, 8..32) - QR invite secret
+//   - lastJoinCode: string (optional, 0..32) - proof-of-possession code written on join
+//   - createdAtEpochMs: int (required, > 0, immutable) - creation epoch ms
+//   - updatedAtEpochMs: int (required, > 0) - last update epoch ms
+//
+// Collection: households/{householdId}/members
+// Document ID: {memberUid} (must equal member's Firebase Auth UID)
+// Fields (non-PII shared household profile only):
+//   - uid: string (required, == memberUid, 1..128, immutable)
+//   - name: string (required, 1..40)
+//   - colorSlot: string (required, in ['ORANGE', 'LILAC'])
+//   - shareRatio: number (required, 0.1..0.9)
+//   - capacity: string (required, in ['FULL', 'LOW', 'PAUSED'])
+//   - capacityChangedAtEpochMs: int (required, >= 0)
+//   - sensoryProfile: string (required, in ['CALM', 'BALANCED', 'LIVELY'])
+//   - hardLimitChoreIds: list (required, size <= 100)
+//   - updatedAtEpochMs: int (required, > 0)
+//
+// Collection: households/{householdId}/privateCosts
+// Document ID: {memberUid} (STRICT PRIVACY — ADR-0001; owner-only read/write)
+// Fields:
+//   - costsByChoreId: map (required, size <= 200)
+//   - updatedAtEpochMs: int (required, > 0)
+//
+// Collection: households/{householdId}/chores
+// Document ID: {choreId}
+// Fields:
+//   - id: string (required, == choreId, 1..128, immutable)
+//   - name: string (required, 1..80)
+//   - kind: string (required, in ['PHYSICAL', 'COGNITIVE'])
+//   - pictogram: string (required, 1..32)
+//   - weight: string (required, in ['SMALL', 'MEDIUM', 'LARGE'])
+//   - estimatedMinutes: int (required, 1..480)
+//   - intervalDays: int (required, 0..365; 0 means as-needed)
+//   - asNeeded: bool (required)
+//   - steps: list (required, size <= 20)
+//   - archived: bool (required)
+//   - createdByUid: string (required, 1..128, immutable)
+//   - updatedAtEpochMs: int (required, > 0)
+//
+// Collection: households/{householdId}/rounds
+// Document ID: {roundId}
+// Fields:
+//   - id: string (required, == roundId, 1..128, immutable)
+//   - choreId: string (required, 1..64, immutable on update)
+//   - status: string (required, in ['READY', 'CLAIMED', 'DONE', 'SKIPPED', 'OUTSIDE_HELP'])
+//   - claimedByUid: string (required, 0..128; '' when unclaimed)
+//   - completedStepIndices: list (required, size <= 20)
+//   - passedByUids: list (required, size <= 10)
+//   - readySinceLabel: string (required, 0..64)
+//   - readySinceEpochMs: int (required, >= 0)
+//   - invitedTogetherByUid: string (required, 0..128)
+//   - updatedAtEpochMs: int (required, > 0)
+//
+// Collection: households/{householdId}/contributions
+// Document ID: {contributionId}
+// Fields:
+//   - id: string (required, == contributionId, 1..128, immutable)
+//   - choreId: string (required, 0..64)
+//   - title: string (required, 1..80)
+//   - kind: string (required, in ['PHYSICAL', 'COGNITIVE'])
+//   - pictogram: string (required, 1..32)
+//   - weight: string (required, in ['SMALL', 'MEDIUM', 'LARGE'])
+//   - contributorUids: list (required, size 1..10, unique, contains authorUid)
+//   - authorUid: string (required, 1..128, immutable)
+//   - completedAtEpochMs: int (required, > 0)
+//   - isNoticing: bool (required)
+//
+// Collection: households/{householdId}/proposals
+// Document ID: {proposalId} (ADR-0006 — blocks self-approval)
+// Fields:
+//   - id: string (required, == proposalId, 1..128, immutable)
+//   - choreId: string (required, 0..64)
+//   - title: string (required, 1..80)
+//   - summary: string (required, 1..200)
+//   - proposedByUid: string (required, 1..128, immutable)
+//   - proposedSteps: list (required, size <= 20)
+//   - expiresAtEpochMs: int (required, > 0)
+//   - status: string (required, in ['OPEN', 'AGREED', 'DISMISSED'])
+//   - resolvedByUid: string (required, 0..128)
+//   - createdAtEpochMs: int (required, > 0, immutable)
+//   - updatedAtEpochMs: int (required, > 0)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function householdDoc(householdId) {
+      return get(/databases/$(database)/documents/households/$(householdId));
+    }
+
+    function isHouseholdMember(householdId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/households/$(householdId)) &&
+        request.auth.uid in householdDoc(householdId).data.memberUids;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isPositiveInt(val) {
+      return val is int && val > 0;
+    }
+
+    function isNonNegativeInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isValidList(val, minSize, maxSize) {
+      return val is list && val.size() >= minSize && val.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidHousehold(data) {
+      let allowedFields = [
+        'name',
+        'paused',
+        'pausedSinceEpochMs',
+        'memberUids',
+        'inviteCode',
+        'lastJoinCode',
+        'createdAtEpochMs',
+        'updatedAtEpochMs'
+      ];
+      let requiredFields = [
+        'name',
+        'paused',
+        'pausedSinceEpochMs',
+        'memberUids',
+        'inviteCode',
+        'createdAtEpochMs',
+        'updatedAtEpochMs'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, requiredFields) &&
+        isValidString(data.name, 1, 64) &&
+        data.paused is bool &&
+        isNonNegativeInt(data.pausedSinceEpochMs) &&
+        isValidList(data.memberUids, 1, 10) &&
+        data.memberUids.toSet().size() == data.memberUids.size() &&
+        isValidString(data.inviteCode, 8, 32) &&
+        isValidOptionalString(data, 'lastJoinCode', 0, 32) &&
+        isPositiveInt(data.createdAtEpochMs) &&
+        isPositiveInt(data.updatedAtEpochMs);
+    }
+
+    function isValidExistingMemberHouseholdUpdate() {
+      let oldUids = resource.data.memberUids;
+      let newUids = request.resource.data.memberUids;
+      let memberUidsValid = (newUids == oldUids) || (
+        !(request.auth.uid in newUids) &&
+        newUids.size() == oldUids.size() - 1 &&
+        oldUids.hasAll(newUids) &&
+        newUids.toSet() == oldUids.toSet().difference([request.auth.uid].toSet())
+      );
+      return request.auth.uid in oldUids &&
+        request.resource.data.createdAtEpochMs == resource.data.createdAtEpochMs &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'paused',
+          'pausedSinceEpochMs',
+          'inviteCode',
+          'updatedAtEpochMs',
+          'memberUids'
+        ]) &&
+        memberUidsValid;
+    }
+
+    function isValidQrInviteJoinUpdate() {
+      let oldUids = resource.data.memberUids;
+      let newUids = request.resource.data.memberUids;
+      // Single-use invite code guard prevents replay if a prior join left
+      // lastJoinCode equal to the current inviteCode.
+      let inviteCodeUnused = !('lastJoinCode' in resource.data) ||
+        resource.data.lastJoinCode != resource.data.inviteCode;
+      return !(request.auth.uid in oldUids) &&
+        oldUids.size() < 10 &&
+        inviteCodeUnused &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'memberUids',
+          'lastJoinCode',
+          'updatedAtEpochMs'
+        ]) &&
+        request.resource.data.lastJoinCode is string &&
+        request.resource.data.lastJoinCode == resource.data.inviteCode &&
+        newUids.size() == oldUids.size() + 1 &&
+        newUids.hasAll(oldUids) &&
+        request.auth.uid in newUids;
+    }
+
+    function isValidMember(data, memberUid) {
+      let fields = [
+        'uid',
+        'name',
+        'colorSlot',
+        'shareRatio',
+        'capacity',
+        'capacityChangedAtEpochMs',
+        'sensoryProfile',
+        'hardLimitChoreIds',
+        'updatedAtEpochMs'
+      ];
+      return hasOnlyAllowedFields(data, fields) &&
+        hasRequiredFields(data, fields) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == memberUid &&
+        isValidString(data.name, 1, 40) &&
+        data.colorSlot in ['ORANGE', 'LILAC'] &&
+        data.shareRatio is number &&
+        data.shareRatio >= 0.1 &&
+        data.shareRatio <= 0.9 &&
+        data.capacity in ['FULL', 'LOW', 'PAUSED'] &&
+        isNonNegativeInt(data.capacityChangedAtEpochMs) &&
+        data.sensoryProfile in ['CALM', 'BALANCED', 'LIVELY'] &&
+        isValidList(data.hardLimitChoreIds, 0, 100) &&
+        isPositiveInt(data.updatedAtEpochMs);
+    }
+
+    function isValidPrivateCosts(data) {
+      let fields = ['costsByChoreId', 'updatedAtEpochMs'];
+      return hasOnlyAllowedFields(data, fields) &&
+        hasRequiredFields(data, fields) &&
+        data.costsByChoreId is map &&
+        data.costsByChoreId.size() <= 200 &&
+        isPositiveInt(data.updatedAtEpochMs);
+    }
+
+    function isValidChore(data, choreId) {
+      let fields = [
+        'id',
+        'name',
+        'kind',
+        'pictogram',
+        'weight',
+        'estimatedMinutes',
+        'intervalDays',
+        'asNeeded',
+        'steps',
+        'archived',
+        'createdByUid',
+        'updatedAtEpochMs'
+      ];
+      return hasOnlyAllowedFields(data, fields) &&
+        hasRequiredFields(data, fields) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == choreId &&
+        isValidString(data.name, 1, 80) &&
+        data.kind in ['PHYSICAL', 'COGNITIVE'] &&
+        isValidString(data.pictogram, 1, 32) &&
+        data.weight in ['SMALL', 'MEDIUM', 'LARGE'] &&
+        data.estimatedMinutes is int &&
+        data.estimatedMinutes >= 1 &&
+        data.estimatedMinutes <= 480 &&
+        data.intervalDays is int &&
+        data.intervalDays >= 0 &&
+        data.intervalDays <= 365 &&
+        data.asNeeded is bool &&
+        isValidList(data.steps, 0, 20) &&
+        data.archived is bool &&
+        isValidString(data.createdByUid, 1, 128) &&
+        isPositiveInt(data.updatedAtEpochMs);
+    }
+
+    function isValidRound(data, roundId) {
+      let fields = [
+        'id',
+        'choreId',
+        'status',
+        'claimedByUid',
+        'completedStepIndices',
+        'passedByUids',
+        'readySinceLabel',
+        'readySinceEpochMs',
+        'invitedTogetherByUid',
+        'updatedAtEpochMs'
+      ];
+      return hasOnlyAllowedFields(data, fields) &&
+        hasRequiredFields(data, fields) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == roundId &&
+        isValidString(data.choreId, 1, 64) &&
+        data.status in ['READY', 'CLAIMED', 'DONE', 'SKIPPED', 'OUTSIDE_HELP'] &&
+        isValidString(data.claimedByUid, 0, 128) &&
+        isValidList(data.completedStepIndices, 0, 20) &&
+        isValidList(data.passedByUids, 0, 10) &&
+        isValidString(data.readySinceLabel, 0, 64) &&
+        isNonNegativeInt(data.readySinceEpochMs) &&
+        isValidString(data.invitedTogetherByUid, 0, 128) &&
+        isPositiveInt(data.updatedAtEpochMs);
+    }
+
+    function isValidContribution(data, contributionId) {
+      let fields = [
+        'id',
+        'choreId',
+        'title',
+        'kind',
+        'pictogram',
+        'weight',
+        'contributorUids',
+        'authorUid',
+        'completedAtEpochMs',
+        'isNoticing'
+      ];
+      return hasOnlyAllowedFields(data, fields) &&
+        hasRequiredFields(data, fields) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == contributionId &&
+        isValidString(data.choreId, 0, 64) &&
+        isValidString(data.title, 1, 80) &&
+        data.kind in ['PHYSICAL', 'COGNITIVE'] &&
+        isValidString(data.pictogram, 1, 32) &&
+        data.weight in ['SMALL', 'MEDIUM', 'LARGE'] &&
+        isValidList(data.contributorUids, 1, 10) &&
+        data.contributorUids.toSet().size() == data.contributorUids.size() &&
+        isValidString(data.authorUid, 1, 128) &&
+        data.authorUid in data.contributorUids &&
+        isPositiveInt(data.completedAtEpochMs) &&
+        data.isNoticing is bool;
+    }
+
+    function isValidProposal(data, proposalId) {
+      let fields = [
+        'id',
+        'choreId',
+        'title',
+        'summary',
+        'proposedByUid',
+        'proposedSteps',
+        'expiresAtEpochMs',
+        'status',
+        'resolvedByUid',
+        'createdAtEpochMs',
+        'updatedAtEpochMs'
+      ];
+      return hasOnlyAllowedFields(data, fields) &&
+        hasRequiredFields(data, fields) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == proposalId &&
+        isValidString(data.choreId, 0, 64) &&
+        isValidString(data.title, 1, 80) &&
+        isValidString(data.summary, 1, 200) &&
+        isValidString(data.proposedByUid, 1, 128) &&
+        isValidList(data.proposedSteps, 0, 20) &&
+        isPositiveInt(data.expiresAtEpochMs) &&
+        data.status in ['OPEN', 'AGREED', 'DISMISSED'] &&
+        isValidString(data.resolvedByUid, 0, 128) &&
+        isPositiveInt(data.createdAtEpochMs) &&
+        isPositiveInt(data.updatedAtEpochMs);
+    }
+
+    function isValidProposalUpdate() {
+      let newStatus = request.resource.data.status;
+      let resolutionOnly = request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'status',
+        'resolvedByUid',
+        'updatedAtEpochMs'
+      ]);
+      return resource.data.status == 'OPEN' &&
+        request.resource.data.proposedByUid == resource.data.proposedByUid &&
+        request.resource.data.createdAtEpochMs == resource.data.createdAtEpochMs &&
+        (
+          (newStatus == 'AGREED' &&
+            resolutionOnly &&
+            request.auth.uid != resource.data.proposedByUid &&
+            request.resource.data.resolvedByUid == request.auth.uid) ||
+          (newStatus == 'DISMISSED' &&
+            resolutionOnly &&
+            request.resource.data.resolvedByUid == request.auth.uid) ||
+          (newStatus == 'OPEN' &&
+            request.auth.uid == resource.data.proposedByUid &&
+            request.resource.data.resolvedByUid == '')
+        );
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /households/{householdId} {
+      // Covers both get and list (allows whereArrayContains('memberUids', uid)
+      // on reinstall/email login recovery).
+      allow read: if isSignedIn() &&
+        request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+        isValidHousehold(request.resource.data) &&
+        request.resource.data.memberUids.size() == 1 &&
+        request.auth.uid in request.resource.data.memberUids &&
+        request.resource.data.paused == false &&
+        (!('lastJoinCode' in request.resource.data) || request.resource.data.lastJoinCode == '');
+
+      allow update: if isSignedIn() &&
+        isValidHousehold(request.resource.data) &&
+        (isValidExistingMemberHouseholdUpdate() || isValidQrInviteJoinUpdate());
+
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId) &&
+          isOwner(memberUid) &&
+          isValidMember(request.resource.data, memberUid);
+
+        allow update: if isHouseholdMember(householdId) &&
+          isOwner(memberUid) &&
+          request.resource.data.uid == resource.data.uid &&
+          isValidMember(request.resource.data, memberUid);
+
+        allow delete: if isHouseholdMember(householdId) &&
+          isOwner(memberUid);
+      }
+
+      // STRICT PRIVACY (ADR-0001): Partners must NEVER read another member's private costs.
+      match /privateCosts/{memberUid} {
+        allow read: if isHouseholdMember(householdId) &&
+          isOwner(memberUid);
+
+        allow create: if isHouseholdMember(householdId) &&
+          isOwner(memberUid) &&
+          isValidPrivateCosts(request.resource.data);
+
+        allow update: if isHouseholdMember(householdId) &&
+          isOwner(memberUid) &&
+          isValidPrivateCosts(request.resource.data);
+
+        allow delete: if isHouseholdMember(householdId) &&
+          isOwner(memberUid);
+      }
+
+      match /chores/{choreId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId) &&
+          request.resource.data.createdByUid == request.auth.uid &&
+          isValidChore(request.resource.data, choreId);
+
+        allow update: if isHouseholdMember(householdId) &&
+          request.resource.data.createdByUid == resource.data.createdByUid &&
+          isValidChore(request.resource.data, choreId);
+
+        // Chores are archived (archived = true), never hard-deleted.
+        allow delete: if false;
+      }
+
+      match /rounds/{roundId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId) &&
+          isValidRound(request.resource.data, roundId);
+
+        allow update: if isHouseholdMember(householdId) &&
+          request.resource.data.choreId == resource.data.choreId &&
+          isValidRound(request.resource.data, roundId);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      match /contributions/{contributionId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId) &&
+          request.resource.data.authorUid == request.auth.uid &&
+          request.auth.uid in request.resource.data.contributorUids &&
+          isValidContribution(request.resource.data, contributionId);
+
+        // PRD Decision 25: Only the author can edit or delete their own contribution.
+        allow update: if isHouseholdMember(householdId) &&
+          resource.data.authorUid == request.auth.uid &&
+          request.resource.data.authorUid == resource.data.authorUid &&
+          isValidContribution(request.resource.data, contributionId);
+
+        allow delete: if isHouseholdMember(householdId) &&
+          resource.data.authorUid == request.auth.uid;
+      }
+
+      // ADR-0006: Shared standards via async proposals; self-approval blocked.
+      match /proposals/{proposalId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId) &&
+          request.resource.data.proposedByUid == request.auth.uid &&
+          request.resource.data.status == 'OPEN' &&
+          request.resource.data.resolvedByUid == '' &&
+          isValidProposal(request.resource.data, proposalId);
+
+        allow update: if isHouseholdMember(householdId) &&
+          isValidProposal(request.resource.data, proposalId) &&
+          isValidProposalUpdate();
+
+        allow delete: if false;
+      }
+    }
+
+    // Default deny-all fallback for any unspecified collection or path.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Teil</string>
+
+    <!-- Navigation -->
+    <string name="nav_now">Now</string>
+    <string name="nav_rounds">Rounds</string>
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_household">Household</string>
+
+    <!-- Capacity -->
+    <string name="capacity_full">Full capacity</string>
+    <string name="capacity_low">Low capacity</string>
+    <string name="capacity_paused">Paused</string>
+    <string name="capacity_short_full">Full</string>
+    <string name="capacity_short_low">Low</string>
+    <string name="capacity_short_paused">Paused</string>
+    <string name="capacity_sheet_title">Your capacity</string>
+    <string name="capacity_sheet_subtitle">Shown to %1$s · no reason needed</string>
+    <string name="capacity_full_desc">Normal pace</string>
+    <string name="capacity_low_desc">Lighter &amp; quieter</string>
+    <string name="capacity_paused_desc">Suggestions on hold</string>
+    <string name="capacity_other_status">%1$s · %2$s</string>
+    <string name="capacity_sustained_title">Low for a while</string>
+    <string name="capacity_sustained_body">Review your baseline shares together at check-in.</string>
+    <string name="capacity_review_shares">Open check-in</string>
+
+    <!-- Tilt -->
+    <string name="tilt_level">Nearly level</string>
+    <string name="tilt_leaning">Leaning toward %1$s</string>
+    <string name="tilt_a11y_level">Household tilt is nearly level</string>
+    <string name="tilt_a11y_leaning">Household tilt leans gently toward %1$s</string>
+
+    <!-- Now screen -->
+    <string name="now_claimed_meta">Claimed · about %1$d min</string>
+    <string name="now_ready_meta">About %1$d min · %2$s</string>
+    <string name="now_cost_easy_hint">Easy last time</string>
+    <string name="now_cost_okay_hint">Okay last time</string>
+    <string name="now_cost_draining_hint">Draining last time</string>
+    <string name="now_claim">Claim</string>
+    <string name="now_pass">Pass</string>
+    <string name="now_done">Done</string>
+    <string name="now_steps">Steps</string>
+    <string name="now_release">Release</string>
+    <string name="now_claimed_by">%1$s has it</string>
+    <string name="now_minutes">%1$d min</string>
+    <string name="now_see_all_rounds">All %1$d open rounds</string>
+    <string name="now_all_quiet_title">All quiet</string>
+    <string name="now_all_quiet_body">Nothing open right now.</string>
+    <string name="now_paused_title">Household paused</string>
+    <string name="now_paused_body">Intervals wait until you unpause.</string>
+    <string name="now_invite_prefix">%1$s invited you together</string>
+    <string name="now_invite_join">Join</string>
+    <string name="now_passed_snackbar">Passed on %1$s</string>
+    <string name="now_claimed_snackbar">Claimed %1$s</string>
+    <string name="now_done_snackbar">Logged %1$s</string>
+    <string name="action_undo">Undo</string>
+
+    <!-- Cost reaction -->
+    <string name="reaction_prompt">How did %1$s feel?</string>
+    <string name="reaction_private">Private</string>
+    <string name="reaction_easy">Easy</string>
+    <string name="reaction_okay">Okay</string>
+    <string name="reaction_draining">Draining</string>
+
+    <!-- Round detail sheet -->
+    <string name="round_weight_small">Small weight</string>
+    <string name="round_weight_medium">Medium weight</string>
+    <string name="round_weight_large">Large weight</string>
+    <string name="round_steps_heading">Shared steps</string>
+    <string name="round_propose_step_change">Propose step change</string>
+    <string name="round_focus_mode">Focus mode</string>
+    <string name="round_invite_together">Invite %1$s</string>
+    <string name="round_skip">Skip this time</string>
+    <string name="round_outside_help">Done by outside help</string>
+    <string name="round_focus_step_of">Step %1$d of %2$d</string>
+    <string name="round_focus_next_step">Next step</string>
+    <string name="round_focus_finish">Mark round done</string>
+    <string name="round_focus_close">Leave focus</string>
+    <string name="round_step_proposed_snackbar">Step proposal sent to %1$s</string>
+    <string name="round_skipped_snackbar">Skipped %1$s for now</string>
+    <string name="round_outside_snackbar">Closed %1$s · no contribution</string>
+    <string name="round_invited_snackbar">Invited %1$s to %2$s</string>
+
+    <!-- Quick log sheet -->
+    <string name="log_sheet_title">Log a contribution</string>
+    <string name="log_tab_chore">Chore</string>
+    <string name="log_tab_adhoc">Ad-hoc</string>
+    <string name="log_tab_notice">Notice</string>
+    <string name="log_together_toggle">Together with %1$s</string>
+    <string name="log_together_hint">Split equally</string>
+    <string name="log_adhoc_label">What did you do?</string>
+    <string name="log_adhoc_placeholder">Fixed the kitchen drawer</string>
+    <string name="log_weight_label">Weight</string>
+    <string name="log_size_s">Small</string>
+    <string name="log_size_m">Medium</string>
+    <string name="log_size_l">Large</string>
+    <string name="log_submit">Add to ledger</string>
+    <string name="log_notice_hint">Raises a round · adds small weight</string>
+    <string name="log_notice_label">What needs doing?</string>
+    <string name="log_notice_placeholder">Order dishwasher salt</string>
+    <string name="log_notice_submit">Raise round</string>
+    <string name="log_noticed_snackbar">Raised round and logged notice</string>
+
+    <!-- Rounds screen -->
+    <string name="rounds_title">Rounds</string>
+    <string name="rounds_filter_all">All</string>
+    <string name="rounds_filter_quick">≤ 10 min</string>
+    <string name="rounds_filter_physical">Physical</string>
+    <string name="rounds_filter_cognitive">Cognitive</string>
+    <string name="rounds_section_claimed">Claimed</string>
+    <string name="rounds_section_ready">Ready when you are</string>
+    <string name="rounds_empty">Nothing matches this filter.</string>
+
+    <!-- Ledger screen -->
+    <string name="ledger_title">Ledger</string>
+    <string name="ledger_recap_count">%1$d rounds this week</string>
+    <string name="ledger_recap_with">Shared and solo with %1$s</string>
+    <string name="ledger_your_work">Your contributions</string>
+    <string name="ledger_partner_work">Done by %1$s</string>
+    <string name="ledger_delete_own">Remove contribution</string>
+    <string name="ledger_own_sheet_hint">Only you can change this.</string>
+    <string name="ledger_keep_entry">Keep</string>
+    <string name="ledger_removed_snackbar">Removed contribution</string>
+    <string name="ledger_kind_physical">Physical</string>
+    <string name="ledger_kind_cognitive">Cognitive</string>
+
+    <!-- Household screen -->
+    <string name="household_title">Household</string>
+    <string name="household_members_heading">Members &amp; share</string>
+    <string name="household_equal_share">Equal split</string>
+    <string name="household_hard_limits_heading">Hard limits</string>
+    <string name="household_hard_limits_note">Never suggested</string>
+    <string name="household_proposals_heading">Proposals</string>
+    <string name="household_proposals_empty">No open proposals.</string>
+    <string name="household_proposal_agree">Agree</string>
+    <string name="household_proposal_quiet">Let expire</string>
+    <string name="household_proposal_waiting">Waiting for %1$s</string>
+    <string name="household_proposal_withdraw">Withdraw</string>
+    <string name="household_proposal_withdrawn_snackbar">Withdrew proposal</string>
+    <string name="household_proposal_expires">Expires in %1$d days</string>
+    <string name="household_proposal_agreed_snackbar">Agreed: %1$s</string>
+    <string name="household_checkin_heading">Fortnightly check-in</string>
+    <string name="household_checkin_pill_1">1 Wins</string>
+    <string name="household_checkin_pill_2">2 Limits</string>
+    <string name="household_checkin_pill_3">3 Unlisted</string>
+    <string name="household_checkin_start">Start check-in</string>
+    <string name="household_sensory_heading">Sensory profile</string>
+    <string name="household_sensory_calm">Calm</string>
+    <string name="household_sensory_balanced">Balanced</string>
+    <string name="household_sensory_lively">Lively</string>
+    <string name="household_pause_label">Pause household</string>
+    <string name="household_pause_desc">Pauses intervals while away</string>
+
+    <!-- Check-in sheet -->
+    <string name="checkin_sheet_title">Check-in</string>
+    <string name="checkin_step_1_title">1. What went well</string>
+    <string name="checkin_step_1_body">Groceries together · fortnight nearly level.</string>
+    <string name="checkin_step_2_title">2. Hard-limit weights</string>
+    <string name="checkin_step_2_body">Check weights on chores one member never does.</string>
+    <string name="checkin_step_3_title">3. Unlisted work</string>
+    <string name="checkin_step_3_body">What feels expected of you that isn\'t in Teil?</string>
+    <string name="checkin_done">Finish check-in</string>
+
+    <!-- Widgets -->
+    <string name="widget_next_up_name">Teil · Next up</string>
+    <string name="widget_next_up_desc">Next suggested round with one-tap Done and Pass.</string>
+    <string name="widget_quick_log_name">Teil · Quick log</string>
+    <string name="widget_quick_log_desc">One-tap chore logging from your home screen.</string>
+    <string name="widget_open_teil">Open Teil</string>
+    <string name="widget_quick_log_title">Quick log</string>
+    <string name="widget_quick_log_logged">Logged %1$s</string>
+    <string name="widget_quick_log_other">+ Other</string>
+    <string name="widget_chore_dishes">Dishes</string>
+    <string name="widget_chore_plants">Plants</string>
+    <string name="widget_chore_laundry">Laundry</string>
+    <string name="widget_round_kettle_title">Descale the kettle</string>
+    <string name="widget_round_kettle_meta">About 10 min · ready since Tuesday</string>
+    <string name="widget_round_plants_title">Water the plants</string>
+    <string name="widget_round_plants_meta">About 5 min · ready today</string>
+    <string name="widget_round_dishes_title">Unload the dishwasher</string>
+    <string name="widget_round_dishes_meta">About 6 min · ready when you are</string>
+    <string name="widget_round_laundry_title">Fold clean laundry</string>
+    <string name="widget_round_laundry_meta">About 15 min · ready when you are</string>
+
+    <!-- Onboarding & Sync -->
+    <string name="onboarding_tagline">Shared home, roughly level.</string>
+    <string name="onboarding_tab_start">Start</string>
+    <string name="onboarding_tab_join">Join</string>
+    <string name="onboarding_tab_recover">Recover</string>
+    <string name="onboarding_your_name">Your name</string>
+    <string name="onboarding_your_name_placeholder">e.g. Alex</string>
+    <string name="onboarding_household_name">Household name</string>
+    <string name="onboarding_household_name_placeholder">Home</string>
+    <string name="onboarding_starter_chores">Include 5 starter chores</string>
+    <string name="onboarding_starter_chores_desc">Dishes, plants, laundry, bins, and mail — easy to edit later.</string>
+    <string name="onboarding_create_cta">Start household</string>
+    <string name="onboarding_scan_qr">Scan partner\'s QR</string>
+    <string name="onboarding_invite_code_label">Or paste invite link</string>
+    <string name="onboarding_invite_code_placeholder">teil://join?h=…</string>
+    <string name="onboarding_join_cta">Join household</string>
+    <string name="onboarding_email_label">Email</string>
+    <string name="onboarding_password_label">Password</string>
+    <string name="onboarding_recover_cta">Sign in and restore</string>
+    <string name="onboarding_preview_cta">Try offline preview</string>
+    <string name="onboarding_qr_ready">Invite scanned — tap Join household.</string>
+
+    <!-- Household Sync, Invite, Hard Limits & Backup -->
+    <string name="household_sync_synced">Synced live</string>
+    <string name="household_sync_offline">Offline · changes saved locally</string>
+    <string name="household_sync_connecting">Connecting…</string>
+    <string name="household_sync_local">Offline preview</string>
+    <string name="household_invite_partner">Invite partner (QR)</string>
+    <string name="household_waiting_partner">Ready for your partner to join via QR.</string>
+    <string name="household_hard_limits_edit">Edit mine</string>
+    <string name="household_hard_limits_empty">None set yet. Tap Edit mine to mark chores you never want suggested.</string>
+    <string name="household_backup_heading">Sync &amp; backup</string>
+    <string name="household_link_email">Link email for reinstall recovery</string>
+    <string name="household_email_linked">Linked: %1$s</string>
+    <string name="household_export_json">Export household JSON</string>
+
+    <!-- QR Invite sheet -->
+    <string name="invite_sheet_title">Invite your partner</string>
+    <string name="invite_sheet_body">Open Teil on the second phone, tap Join, and scan this code.</string>
+    <string name="invite_sheet_share">Share link</string>
+    <string name="invite_sheet_rotate">New code</string>
+    <string name="invite_sheet_code_rotated">Generated a fresh invite code</string>
+
+    <!-- Add Chore sheet -->
+    <string name="rounds_add_chore">New chore</string>
+    <string name="add_chore_title">New chore</string>
+    <string name="add_chore_name_label">Chore name</string>
+    <string name="add_chore_name_placeholder">e.g. Clean the coffee machine</string>
+    <string name="add_chore_icon_label">Pictogram</string>
+    <string name="add_chore_minutes_label">Roughly how long</string>
+    <string name="add_chore_cadence_label">How often</string>
+    <string name="add_chore_cadence_3d">Every 3 days</string>
+    <string name="add_chore_cadence_7d">Weekly</string>
+    <string name="add_chore_cadence_14d">Fortnightly</string>
+    <string name="add_chore_cadence_as_needed">As needed</string>
+    <string name="add_chore_steps_label">Optional steps (one per line)</string>
+    <string name="add_chore_steps_placeholder">Empty tray\nRun rinse cycle</string>
+    <string name="add_chore_submit">Add chore</string>
+    <string name="add_chore_snackbar">Added %1$s</string>
+
+    <!-- Hard limits sheet -->
+    <string name="hard_limits_sheet_title">Your hard limits</string>
+    <string name="hard_limits_sheet_body">Marked chores are visible to your household and never suggested to you.</string>
+
+    <!-- Link email sheet -->
+    <string name="link_email_sheet_title">Link email</string>
+    <string name="link_email_sheet_body">Optional. Keeps your household membership if you reset or change phones.</string>
+    <string name="link_email_submit">Link account</string>
+    <string name="link_email_success">Email linked for recovery</string>
+</resources>

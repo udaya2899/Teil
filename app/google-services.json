@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "997442328037",
+    "project_id": "teil-household-2611",
+    "storage_bucket": "teil-household-2611.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:997442328037:android:323da7bf76d50846800b0c",
+        "android_client_info": {
+          "package_name": "app.teil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4N0U5MDWrNnRhLGk4F4C1iGkTwTmyfrY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

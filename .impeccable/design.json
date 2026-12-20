@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T17:25:00Z",
+  "title": "Design System: Teil",
+  "extensions": {
+    "colorMeta": {
+      "ink-navy": {
+        "role": "primary",
+        "displayName": "Ink Navy",
+        "canonical": "#17304D",
+        "tonalRamp": ["#0B1828", "#10243B", "#17304D", "#24476E", "#3B6694", "#658EB8", "#A3C0DC", "#E4EEF7"]
+      },
+      "deep-navy": {
+        "role": "primary",
+        "displayName": "Deep Navy",
+        "canonical": "#102A43",
+        "tonalRamp": ["#081522", "#102A43", "#1A3D5E", "#285782", "#4076A6", "#6D9BC4", "#A8C6E0", "#E6F0F8"]
+      },
+      "sky-band": {
+        "role": "primary",
+        "displayName": "Munich Sky Band",
+        "canonical": "#6CB4E4",
+        "tonalRamp": ["#0F2E45", "#194769", "#266694", "#3E89BF", "#6CB4E4", "#98CBF0", "#C5E2F8", "#EDF6FD"]
+      },
+      "sky-tile": {
+        "role": "primary",
+        "displayName": "Munich Sky Tile",
+        "canonical": "#2D7DB5",
+        "tonalRamp": ["#0E293D", "#184261", "#225F8A", "#2D7DB5", "#519AD0", "#82BBE3", "#B8DAF2", "#E8F4FC"]
+      },
+      "sky-soft": {
+        "role": "primary",
+        "displayName": "Munich Sky Soft",
+        "canonical": "#E2F1FA",
+        "tonalRamp": ["#152C3A", "#24475C", "#396885", "#588DAD", "#85B4D1", "#B6D6EA", "#E2F1FA", "#F4FAFD"]
+      },
+      "meadow-tile": {
+        "role": "secondary",
+        "displayName": "Munich Meadow Tile",
+        "canonical": "#3B8F46",
+        "tonalRamp": ["#123016", "#1D4D23", "#2B6E34", "#3B8F46", "#5DAD67", "#88C790", "#BCE0C0", "#EBF6EC"]
+      },
+      "meadow-soft": {
+        "role": "secondary",
+        "displayName": "Munich Meadow Soft",
+        "canonical": "#E3F2E5",
+        "tonalRamp": ["#172D1A", "#274B2C", "#3D6E44", "#5D9465", "#89BA90", "#B8D9BD", "#E3F2E5", "#F3FAF4"]
+      },
+      "member-orange": {
+        "role": "tertiary",
+        "displayName": "Munich Orange",
+        "canonical": "#F29A2E",
+        "tonalRamp": ["#3B2106", "#663B0C", "#945714", "#C4781F", "#F29A2E", "#F7B560", "#FBD39D", "#FEF1DD"]
+      },
+      "warm-notice": {
+        "role": "tertiary",
+        "displayName": "Munich Warm Notice",
+        "canonical": "#FDEFD9",
+        "tonalRamp": ["#382814", "#5C4324", "#85633A", "#B08959", "#D4B185", "#EDD2AE", "#FDEFD9", "#FFF9F0"]
+      },
+      "member-lilac": {
+        "role": "tertiary",
+        "displayName": "Munich Lilac",
+        "canonical": "#5C3FA8",
+        "tonalRamp": ["#1B1136", "#2E1E59", "#442E80", "#5C3FA8", "#7C61C2", "#A28DD8", "#CBBFED", "#EFEBF9"]
+      },
+      "munich-white": {
+        "role": "neutral",
+        "displayName": "Munich White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#1E252B", "#3A444D", "#5E6A75", "#86929D", "#B0BAC2", "#D5DCE2", "#EEF2F5", "#FFFFFF"]
+      },
+      "slate-navy": {
+        "role": "neutral",
+        "displayName": "Slate Navy",
+        "canonical": "#455E7A",
+        "tonalRamp": ["#131C26", "#212F40", "#32465C", "#455E7A", "#647E9B", "#8CA3BD", "#BAC9DB", "#E8EEF5"]
+      },
+      "silver-band": {
+        "role": "neutral",
+        "displayName": "Munich Silver Band",
+        "canonical": "#C7CBCE",
+        "tonalRamp": ["#202326", "#393E42", "#575E63", "#798187", "#9FA6AB", "#C7CBCE", "#E1E4E6", "#F4F5F6"]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Munich Hairline",
+        "canonical": "#DDE2E6",
+        "tonalRamp": ["#21272C", "#3B444B", "#5B6670", "#808C96", "#A7B2BC", "#C7D0D7", "#DDE2E6", "#F3F5F7"]
+      },
+      "nav-surface": {
+        "role": "neutral",
+        "displayName": "Munich Nav Surface",
+        "canonical": "#EEF3F7",
+        "tonalRamp": ["#1D252C", "#35434F", "#536675", "#768B9C", "#9EB1C0", "#C8D6E0", "#EEF3F7", "#F8FAFC"]
+      },
+      "nav-indicator": {
+        "role": "primary",
+        "displayName": "Munich Nav Indicator",
+        "canonical": "#B9DDF5",
+        "tonalRamp": ["#132B3D", "#214763", "#33688F", "#4D8BB8", "#74AED9", "#9AC8EB", "#B9DDF5", "#E8F4FC"]
+      },
+      "surface-container-low": {
+        "role": "neutral",
+        "displayName": "Surface Container Low",
+        "canonical": "#F6F9FB",
+        "tonalRamp": ["#1E252B", "#37434D", "#566673", "#7B8D9C", "#A4B4C2", "#CDD8E2", "#E8EFF4", "#F6F9FB"]
+      },
+      "surface-container-high": {
+        "role": "neutral",
+        "displayName": "Surface Container High",
+        "canonical": "#E4ECF2",
+        "tonalRamp": ["#1B242B", "#32414D", "#4F6373", "#728799", "#9AB0C2", "#C2D2DF", "#E4ECF2", "#F5F8FA"]
+      },
+      "surface-container-highest": {
+        "role": "neutral",
+        "displayName": "Surface Container Highest",
+        "canonical": "#D9E3EC",
+        "tonalRamp": ["#19232B", "#2F3F4E", "#4B6073", "#6D8499", "#94ABC0", "#B9CAD9", "#D9E3EC", "#F2F6FA"]
+      },
+      "night-navy-ground": {
+        "role": "neutral",
+        "displayName": "Olympic Night Navy Ground",
+        "canonical": "#0F2033",
+        "tonalRamp": ["#09131F", "#0F2033", "#1A3350", "#294D73", "#416C99", "#6992BD", "#A4C0DD", "#E4EEF8"]
+      },
+      "night-navy-surface": {
+        "role": "neutral",
+        "displayName": "Night Navy Surface",
+        "canonical": "#162B42",
+        "tonalRamp": ["#0B1724", "#162B42", "#224061", "#335B85", "#4D79A8", "#769EC7", "#ADC8E3", "#E6F0F9"]
+      },
+      "night-navy-surface-low": {
+        "role": "neutral",
+        "displayName": "Night Navy Surface Low",
+        "canonical": "#132539",
+        "tonalRamp": ["#0A1420", "#132539", "#1E3957", "#2E527A", "#46709E", "#6F96BF", "#A8C3DF", "#E5EFF8"]
+      },
+      "night-navy-surface-high": {
+        "role": "neutral",
+        "displayName": "Night Navy Surface High",
+        "canonical": "#1E3752",
+        "tonalRamp": ["#0E1B29", "#1E3752", "#2C4E73", "#3F6996", "#5A86B5", "#82A8D1", "#B5CFE8", "#E8F1FA"]
+      },
+      "night-navy-surface-highest": {
+        "role": "neutral",
+        "displayName": "Night Navy Surface Highest",
+        "canonical": "#264463",
+        "tonalRamp": ["#112030", "#264463", "#355C85", "#4976A6", "#6693C2", "#8EB4DA", "#BDD6ED", "#EBF3FA"]
+      },
+      "night-sky-band": {
+        "role": "primary",
+        "displayName": "Night Sky Band",
+        "canonical": "#1C4666",
+        "tonalRamp": ["#0C2030", "#1C4666", "#29608A", "#3B7EB0", "#599ED1", "#85BDE6", "#B9DCF5", "#E9F5FD"]
+      },
+      "night-silver-band": {
+        "role": "neutral",
+        "displayName": "Night Silver Band",
+        "canonical": "#253E57",
+        "tonalRamp": ["#111D29", "#253E57", "#365675", "#4C7296", "#6B91B5", "#93B2D1", "#C1D5E8", "#ECF2F8"]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#29435E",
+        "tonalRamp": ["#121F2C", "#29435E", "#3A5B7D", "#52789E", "#7296BA", "#9AB7D4", "#C5D8EA", "#EDF3F9"]
+      },
+      "night-nav-surface": {
+        "role": "neutral",
+        "displayName": "Night Nav Surface",
+        "canonical": "#13263B",
+        "tonalRamp": ["#0A1521", "#13263B", "#1F3B59", "#2F547D", "#4872A1", "#7198C2", "#A9C4E0", "#E6EFF8"]
+      },
+      "night-nav-indicator": {
+        "role": "primary",
+        "displayName": "Night Nav Indicator",
+        "canonical": "#245478",
+        "tonalRamp": ["#0F2638", "#245478", "#326F9C", "#458DC2", "#67ABDC", "#92C6EB", "#C1E1F7", "#ECF6FD"]
+      },
+      "night-ice-ink": {
+        "role": "neutral",
+        "displayName": "Night Ice Ink",
+        "canonical": "#EBF3FA",
+        "tonalRamp": ["#19222B", "#314252", "#4E667D", "#728EA8", "#9AB4CC", "#C5D8EA", "#EBF3FA", "#F7FAFD"]
+      },
+      "night-muted-ice": {
+        "role": "neutral",
+        "displayName": "Night Muted Ice",
+        "canonical": "#9FB6CC",
+        "tonalRamp": ["#17222C", "#2C3F52", "#46607A", "#6684A1", "#85A1BD", "#9FB6CC", "#CDDCEB", "#EFF4F9"]
+      },
+      "night-primary": {
+        "role": "primary",
+        "displayName": "Night Primary",
+        "canonical": "#88C7EE",
+        "tonalRamp": ["#112D40", "#1E4B69", "#2E6D96", "#4591C2", "#65B1E0", "#88C7EE", "#BDE1F7", "#EDF7FD"]
+      },
+      "night-meadow-tile": {
+        "role": "secondary",
+        "displayName": "Night Meadow Tile",
+        "canonical": "#6EC479",
+        "tonalRamp": ["#133017", "#215227", "#32753A", "#489C53", "#6EC479", "#94D69D", "#C1E8C6", "#EDF8EE"]
+      },
+      "night-meadow-soft": {
+        "role": "secondary",
+        "displayName": "Night Meadow Soft",
+        "canonical": "#163433",
+        "tonalRamp": ["#0B1C1B", "#163433", "#245250", "#377370", "#539693", "#7DBAB7", "#B5DBD9", "#E9F5F4"]
+      },
+      "night-sky-soft": {
+        "role": "primary",
+        "displayName": "Night Sky Soft",
+        "canonical": "#193752",
+        "tonalRamp": ["#0B1A29", "#193752", "#275178", "#3A6FA1", "#578EC2", "#81B0DB", "#B6D3EE", "#EAF2FA"]
+      },
+      "night-orange": {
+        "role": "tertiary",
+        "displayName": "Night Orange",
+        "canonical": "#F5AA4C",
+        "tonalRamp": ["#3B2308", "#663E10", "#945C1B", "#C47E2B", "#F5AA4C", "#F8C27A", "#FCDCB0", "#FEF3E2"]
+      },
+      "night-lilac": {
+        "role": "tertiary",
+        "displayName": "Night Lilac",
+        "canonical": "#C9BAF0",
+        "tonalRamp": ["#1F1836", "#372C5E", "#52438A", "#7261B5", "#9685D4", "#C9BAF0", "#E2DAFA", "#F5F2FD"]
+      }
+    },
+    "typographyMeta": {
+      "display-small": { "displayName": "Display Small", "purpose": "Single hero chore name in NextUpHero on the Now screen." },
+      "headline-large": { "displayName": "Headline Large", "purpose": "Focus Mode single-step prompt and calm paused/empty titles." },
+      "headline-medium": { "displayName": "Headline Medium", "purpose": "Top app bar titles inside TeilHeaderBand and modal sheet titles." },
+      "headline-small": { "displayName": "Headline Small", "purpose": "Contribution title inside the Ledger confirmation sheet." },
+      "title-large": { "displayName": "Title Large", "purpose": "Major section headings on Rounds, Ledger, and Household." },
+      "title-medium": { "displayName": "Title Medium", "purpose": "Row titles in FlatPictogramRow, invitations, capacity options, and proposals." },
+      "title-small": { "displayName": "Title Small", "purpose": "Secondary prompts inside banners, Focus Mode step counter, and sheet controls." },
+      "body-large": { "displayName": "Body Large", "purpose": "Hero metadata, Weekly Recap text, Round steps, and Check-in guidance." },
+      "body-medium": { "displayName": "Body Medium", "purpose": "Row subtitles, option descriptions, proposal summaries, and sheet notes." },
+      "body-small": { "displayName": "Body Small", "purpose": "Low-emphasis helper hints (proposal expiry, shared-work split)." },
+      "label-large": { "displayName": "Label Large", "purpose": "Buttons, CapacityChip, TiltBand member names and status, and reaction pills." },
+      "label-medium": { "displayName": "Label Medium", "purpose": "Bottom NavigationBar labels, Rounds FilterChips, and member capacity badges." },
+      "label-small": { "displayName": "Label Small", "purpose": "Minimum compact label floor (12sp)." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "tilt-transition", "value": "280ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Adjusting the two adjoining member bands in TiltBand (0ms when reduced motion is active)." },
+      { "name": "completion-sweep", "value": "300ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Horizontal kind-tint band wiping left-to-right across a completed hero or row in Balanced/Lively profiles." },
+      { "name": "calm-crossfade", "value": "100ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Zero-displacement opacity crossfade replacing lateral completion sweep in Calm profile or Remove Animations." },
+      { "name": "tab-shared-axis-in", "value": "220ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "1/8-width horizontal slide + 180ms fade when entering a top-level tab (snaps when reduced motion is active)." },
+      { "name": "tab-shared-axis-out", "value": "180ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "1/8-width horizontal exit slide + 140ms fade when leaving a top-level tab (snaps when reduced motion is active)." }
+    ],
+    "breakpoints": [
+      { "name": "expanded-rail", "value": "600px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast Ink Navy pill for Claim, Done, Agree, and sheet submissions at 52dp thumb height.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Claim</button>",
+      "css": ".ds-btn-primary { font-family: 'Rubik', system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 20px; background: #17304D; color: #FFFFFF; border: none; border-radius: 26px; min-height: 52px; padding: 14px 28px; cursor: pointer; transition: background 180ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: #102A43; } .ds-btn-primary:active { background: #2D7DB5; } .ds-btn-primary:focus-visible { outline: 2px solid #2D7DB5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outlined Pill Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Reason-less, equal-weight secondary pill for Pass, Steps, Release, and Keep actions.",
+      "html": "<button class=\"ds-btn-outlined\" type=\"button\">Pass</button>",
+      "css": ".ds-btn-outlined { font-family: 'Rubik', system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 20px; background: #FFFFFF; color: #17304D; border: 1.5px solid #17304D; border-radius: 26px; min-height: 52px; padding: 14px 24px; cursor: pointer; transition: background 180ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-outlined:hover { background: #EEF3F7; } .ds-btn-outlined:active { background: #E2F1FA; } .ds-btn-outlined:focus-visible { outline: 2px solid #2D7DB5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Log Floating Action Button",
+      "kind": "button",
+      "refersTo": "fab-log",
+      "description": "Flat Olympic Orange 16dp square-rounded FAB on Now and Rounds opening QuickLogSheet.",
+      "html": "<button class=\"ds-fab-log\" type=\"button\" aria-label=\"Log a contribution\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><line x1=\"12\" y1=\"4\" x2=\"12\" y2=\"20\" stroke=\"#102A43\" stroke-width=\"2.8\" stroke-linecap=\"square\"/><line x1=\"4\" y1=\"12\" x2=\"20\" y2=\"12\" stroke=\"#102A43\" stroke-width=\"2.8\" stroke-linecap=\"square\"/></svg></button>",
+      "css": ".ds-fab-log { width: 56px; height: 56px; border-radius: 16px; background: #F29A2E; color: #102A43; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 180ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-fab-log:hover { background: #E48C20; } .ds-fab-log:active { background: #D67F17; } .ds-fab-log:focus-visible { outline: 2px solid #17304D; outline-offset: 2px; }"
+    },
+    {
+      "name": "Capacity Chip",
+      "kind": "chip",
+      "refersTo": "chip-capacity",
+      "description": "White 48dp pill inside the Sky Band header pairing CapacityGlyph silhouette with current capacity state.",
+      "html": "<button class=\"ds-chip-capacity\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6\" fill=\"#17304D\"/></svg><span>Full</span></button>",
+      "css": ".ds-chip-capacity { font-family: 'Rubik', system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 20px; min-height: 48px; padding: 10px 16px; border-radius: 24px; background: #FFFFFF; color: #17304D; border: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 180ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-chip-capacity:hover { background: #EEF3F7; } .ds-chip-capacity:focus-visible { outline: 2px solid #102A43; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "48dp-tall filter and sensory-profile chips highlighting active selection with Munich Nav Indicator.",
+      "html": "<div class=\"ds-chip-row\"><button class=\"ds-chip-filter ds-chip-filter-selected\" type=\"button\" aria-pressed=\"true\">All</button><button class=\"ds-chip-filter\" type=\"button\" aria-pressed=\"false\">Quick</button><button class=\"ds-chip-filter\" type=\"button\" aria-pressed=\"false\">Physical</button></div>",
+      "css": ".ds-chip-row { display: inline-flex; gap: 6px; } .ds-chip-filter { font-family: 'Rubik', system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 18px; min-height: 48px; padding: 0 16px; border-radius: 8px; background: #FFFFFF; color: #17304D; border: 1px solid #DDE2E6; cursor: pointer; transition: background 180ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-chip-filter:hover { background: #EEF3F7; } .ds-chip-filter-selected { background: #B9DDF5; color: #102A43; border-color: transparent; } .ds-chip-filter-selected:hover { background: #A5D2F0; } .ds-chip-filter:focus-visible { outline: 2px solid #2D7DB5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ad-Hoc Outlined Input",
+      "kind": "input",
+      "refersTo": "input-outlined",
+      "description": "Single-line Material 3 outlined text field used in QuickLogSheet for Ad-hoc and Notice entries.",
+      "html": "<label class=\"ds-input-wrap\"><span class=\"ds-input-label\">What did you do?</span><input class=\"ds-input\" type=\"text\" placeholder=\"e.g. Wiped the fridge shelves\" /></label>",
+      "css": ".ds-input-wrap { display: flex; flex-direction: column; gap: 6px; width: 280px; font-family: 'Rubik', system-ui, sans-serif; } .ds-input-label { font-size: 13px; font-weight: 500; color: #455E7A; } .ds-input { font-family: 'Rubik', system-ui, sans-serif; font-size: 17px; line-height: 24px; color: #17304D; background: #FFFFFF; border: 1px solid #455E7A; border-radius: 8px; padding: 14px 16px; transition: border-color 180ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-input::placeholder { color: #455E7A; opacity: 0.7; } .ds-input:hover { border-color: #17304D; } .ds-input:focus { outline: none; border-color: #17304D; border-width: 2px; padding: 13px 15px; }"
+    },
+    {
+      "name": "Bottom Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Flat 0dp-elevation 4-tab navigation bar with authored geometric glyphs and Munich Nav Indicator pill.",
+      "html": "<nav class=\"ds-nav-bar\" aria-label=\"Primary\"><a class=\"ds-nav-item ds-nav-active\" href=\"#now\" aria-current=\"page\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\" fill=\"#102A43\"/></svg></span><span>Now</span></a><a class=\"ds-nav-item\" href=\"#rounds\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"5.5\" width=\"16\" height=\"2.2\" fill=\"#455E7A\"/><rect x=\"4\" y=\"11\" width=\"16\" height=\"2.2\" fill=\"#455E7A\"/><rect x=\"4\" y=\"16.5\" width=\"11\" height=\"2.2\" fill=\"#455E7A\"/></svg></span><span>Rounds</span></a><a class=\"ds-nav-item\" href=\"#ledger\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"8\" width=\"17\" height=\"8\" fill=\"none\" stroke=\"#455E7A\" stroke-width=\"2.1\"/><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\" stroke=\"#455E7A\" stroke-width=\"2.1\"/></svg></span><span>Ledger</span></a><a class=\"ds-nav-item\" href=\"#household\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"#455E7A\" stroke-width=\"2.1\"/><circle cx=\"16\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"#455E7A\" stroke-width=\"2.1\"/></svg></span><span>Household</span></a></nav>",
+      "css": ".ds-nav-bar { display: grid; grid-template-columns: repeat(4, 1fr); background: #EEF3F7; padding: 12px 8px; width: 360px; font-family: 'Rubik', system-ui, sans-serif; } .ds-nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; font-size: 13px; font-weight: 500; line-height: 18px; color: #455E7A; } .ds-nav-pill { width: 64px; height: 32px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; transition: background 180ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-nav-item:hover .ds-nav-pill { background: #DDE8F2; } .ds-nav-active { color: #17304D; } .ds-nav-active .ds-nav-pill { background: #B9DDF5; } .ds-nav-item:focus-visible { outline: 2px solid #2D7DB5; outline-offset: 2px; border-radius: 8px; }"
+    },
+    {
+      "name": "Munich '72 Tilt Band",
+      "kind": "custom",
+      "refersTo": "tilt-band",
+      "description": "Edge-to-edge Sky Band slice showing soft non-numeric household balance as framed Orange & Lilac bands.",
+      "html": "<div class=\"ds-tilt-wrap\"><div class=\"ds-tilt-frame\"><div class=\"ds-tilt-a\"></div><div class=\"ds-tilt-b\"></div></div><div class=\"ds-tilt-tick-row\"><span class=\"ds-tilt-tick\"></span></div><div class=\"ds-tilt-labels\"><span class=\"ds-member-tag\"><span class=\"ds-swatch ds-swatch-orange\"></span>Alex</span><span class=\"ds-tilt-status\">Nearly level</span><span class=\"ds-member-tag\">Jo<span class=\"ds-swatch ds-swatch-lilac\"></span></span></div></div>",
+      "css": ".ds-tilt-wrap { background: #6CB4E4; color: #102A43; padding: 14px 20px; width: 340px; font-family: 'Rubik', system-ui, sans-serif; } .ds-tilt-frame { display: flex; height: 16px; border: 1.5px solid #FFFFFF; padding: 1.5px; box-sizing: border-box; } .ds-tilt-a { flex: 52; background: #F29A2E; height: 100%; transition: flex 280ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-tilt-b { flex: 48; background: #5C3FA8; height: 100%; transition: flex 280ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-tilt-tick-row { display: flex; justify-content: center; height: 6px; } .ds-tilt-tick { width: 2px; height: 5px; background: rgba(16, 42, 67, 0.7); } .ds-tilt-labels { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 16px; font-weight: 500; line-height: 20px; } .ds-member-tag { display: inline-flex; align-items: center; gap: 6px; } .ds-swatch { width: 12px; height: 12px; border: 1px solid #FFFFFF; display: inline-block; } .ds-swatch-orange { background: #F29A2E; } .ds-swatch-lilac { background: #5C3FA8; }"
+    },
+    {
+      "name": "Flat Pictogram Row",
+      "kind": "card",
+      "refersTo": "flat-pictogram-row",
+      "description": "Zero-card flat list row pairing a 44dp 4dp-radius pictogram plaque, Rubik metadata, WeightDots, and 1dp hairline.",
+      "html": "<button class=\"ds-picto-row\" type=\"button\"><span class=\"ds-picto-tile\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><circle cx=\"23\" cy=\"9.5\" r=\"2.4\" fill=\"#FFFFFF\"/><rect x=\"12\" y=\"13\" width=\"22\" height=\"3.2\" fill=\"#FFFFFF\"/><rect x=\"13.5\" y=\"18\" width=\"19\" height=\"21\" rx=\"3.5\" fill=\"#FFFFFF\"/><line x1=\"32\" y1=\"23\" x2=\"40\" y2=\"15\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"square\"/><path d=\"M13.5 20.5H7.5V34H13.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3.2\" stroke-linecap=\"square\" stroke-linejoin=\"miter\"/></svg></span><span class=\"ds-picto-text\"><span class=\"ds-picto-title\">Descale kettle</span><span class=\"ds-picto-sub\">5 min · Ready since morning</span></span><svg width=\"34\" height=\"10\" viewBox=\"0 0 34 10\" aria-label=\"Light weight\"><circle cx=\"3.5\" cy=\"5\" r=\"3.5\" fill=\"#455E7A\"/><circle cx=\"15.5\" cy=\"5\" r=\"2.75\" fill=\"none\" stroke=\"#455E7A\" stroke-width=\"1.5\"/><circle cx=\"27.5\" cy=\"5\" r=\"2.75\" fill=\"none\" stroke=\"#455E7A\" stroke-width=\"1.5\"/></svg></button>",
+      "css": ".ds-picto-row { width: 340px; min-height: 72px; padding: 14px 20px; background: #FFFFFF; border: none; border-bottom: 1px solid #DDE2E6; display: flex; align-items: center; gap: 16px; text-align: left; cursor: pointer; font-family: 'Rubik', system-ui, sans-serif; transition: background 220ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-picto-row:hover { background: #E3F2E5; } .ds-picto-row:focus-visible { outline: 2px solid #2D7DB5; outline-offset: -2px; } .ds-picto-tile { width: 44px; height: 44px; border-radius: 4px; background: #3B8F46; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; } .ds-picto-text { display: flex; flex-direction: column; gap: 2px; flex: 1; } .ds-picto-title { font-size: 18px; font-weight: 500; line-height: 24px; color: #17304D; } .ds-picto-sub { font-size: 15px; font-weight: 400; line-height: 22px; color: #455E7A; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Munich '72 Pictogram Signage",
+    "overview": "Teil borrows Otl Aicher's 1972 Munich visual discipline—removing red and pure black so a crowded space feels calm and welcoming—and applies it to a neurodivergent household. Instead of a productivity checklist of identical rows and checkboxes, every household round reads first as a crisp, kind-coded geometric pictogram plaque on an uncluttered white or Olympic Night Navy field.\n\nThe interface is built for passing glances under low executive function: one sky-blue header band announces where you are and how close to level the household sits, one hero round dominates the viewport with thumb-height Claim and Pass actions, and an architectural silver band separates secondary rows below. Every surface is flat. There are no drop shadows, no gradients, no scoreboards, no streaks, and no red urgency states anywhere in the app.\n\nBecause Teil runs natively on Android (Jetpack Compose + Glance widgets), the Munich '72 visual world sits comfortably inside Material 3 navigation, bottom sheets, snackbars, and Material You home-screen widget shells—marrying disciplined Swiss-German signage with tactile Android ergonomics.",
+    "keyCharacteristics": [
+      "Zero red, zero pure black: Ink Navy (#17304D) anchors light typography and actions; Olympic Night Navy (#0F2033) anchors dark mode; warm Olympic Orange (#F29A2E) handles notices and M3 error slots without alarm.",
+      "Pictogram-first recognition: Authored 48×48 geometric glyphs inside crisp 4dp Meadow Green (physical) and Sky Blue (cognitive) plaques make chores readable before a single word is parsed.",
+      "Flat architectural bands: Full-bleed color bands (SkyBand, SilverDividerBand, physicalTint, cognitiveTint, warmNotice) and 1dp hairlines organize screens with zero cards, zero shadows, and zero gradients.",
+      "Non-numeric fairness: Household balance is expressed as two adjoining member color bands (TiltBand) with an external equilibrium notch, and chore weight appears as three geometric dots (WeightDots)—never points, percentages, or totals.",
+      "Sensory-adaptive motion: Flat horizontal slides and completion color sweeps use standard decelerate easing (FastOutSlowInEasing, zero bounce) and snap or crossfade cleanly when Calm profile or Android's Remove Animations setting is active."
+    ],
+    "rules": [
+      {
+        "name": "The Zero-Red, Zero-Black Rule",
+        "body": "Red (#FF0000 family) and pure black (#000000) are absent from every token, including Material 3 error and dark mode. Warnings or attention states use warm Olympic Orange (#F29A2E) and Navy ink; dark surfaces rest on Olympic Night Navy (#0F2033).",
+        "section": "colors"
+      },
+      {
+        "name": "The Kind-Coded Tile Rule",
+        "body": "Physical chores always live on Meadow Green (#3B8F46 light / #6EC479 dark) and cognitive chores always live on Sky Blue (#2D7DB5 light / #6CB4E4 dark). Never swap tile hues for urgency, priority, or status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Widget Material You Rule",
+        "body": "Glance home-screen widgets (NextUpWidget, QuickLogWidget) adopt the user's Android wallpaper palette via GlanceTheme.colors for outer shells and secondary surfaces, while keeping Munich '72 Meadow/Sky 4dp pictogram plaques and the Orange Quick Log pill recognizable inside.",
+        "section": "colors"
+      },
+      {
+        "name": "The Direct Heading Rule",
+        "body": "Every section and hero heading speaks directly in plain sentence case—never place an uppercase eyebrow, category kicker, or decorative pre-label above a headline.",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero-Scoreboard Copy Rule",
+        "body": "Typography never displays point totals, streak counts, overdue stamps, or partner sum comparisons. Metadata stays to short, calm fragments (5 min · Ready since morning, Nearly level, Leaning Alex).",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Field Rule",
+        "body": "Never add drop shadows, gradients, or card elevation to lists, heroes, headers, or the FAB. When two regions need separation, use a SilverDividerBand (8dp), a 1dp hairline, or a soft tint band (physicalTint / cognitiveTint / warmNotice).",
+        "section": "elevation"
+      },
+      {
+        "name": "The 4dp Plaque Rule",
+        "body": "Every chore pictogram sits inside a 4dp-cornered solid square tile (PictogramTileShape) at 72% glyph scale, whether it is 120dp in the hero or 36dp on the home screen. Never render chore pictograms bare without their kind-coded plaque.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Dual-Coded Glyph Rule",
+        "body": "Status indicators (Capacity, Weight, Navigation state) always pair distinct geometry with text or color so every state remains unambiguous under color vision deficiency.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Munich '72 Brand Mark Rule",
+        "body": "Teil's ≈ ('approximately equal') logo (teil_logo.xml, ic_launcher_foreground.xml) is built strictly on 0° horizontal and 45° diagonal strokes with butt caps and miter joins—Deep Navy (#102A43) on flat Munich Sky Band (#6CB4E4) for the adaptive launcher icon, paired with ic_launcher_monochrome.xml for Material You themed icons, and housed inside a 4dp-cornered TeilLogoPlaque in the Now header band and tablet NavigationRail.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do code every chore pictogram tile by kind: Meadow Green (#3B8F46 light / #6EC479 dark) for physical work and Sky Blue (#2D7DB5 light / #6CB4E4 dark) for cognitive work, inside a 4dp-cornered square at 72% glyph scale.",
+      "Do separate major vertical zones with full-bleed 8dp SilverDividerBand bars or soft tint bands (#E3F2E5, #E2F1FA, #FDEFD9), and separate sibling rows with 1dp inset hairline rules (#DDE2E6).",
+      "Do use Ink Navy (#17304D) on white in light mode and Ice Ink (#EBF3FA) on Olympic Night Navy (#0F2033) in dark mode—never pure black (#000000).",
+      "Do pair shape with color on every status glyph (CapacityGlyph, WeightDots, NavDestinationGlyph) and keep interactive controls at >= 48dp height (52dp on primary hero/sheet actions).",
+      "Do gate all lateral motion (tab shared-axis slide, TiltBand adjustment, completion color sweep) behind rememberReduceMotion(sensoryProfile) so both SensoryProfile.CALM and Android's ANIMATOR_DURATION_SCALE == 0f get instant snaps or gentle crossfades with zero bounce.",
+      "Do use Teil's fixed non-shaming vocabulary (chore, step, round, ready when you are, weight, cost, claim, pass, skip, tilt, contribution, ledger) and attach an Undo snackbar to reversible actions.",
+      "Do keep Material You (GlanceTheme.colors) shells on Glance home-screen widgets while retaining 4dp Munich '72 pictogram plaques inside them."
+    ],
+    "donts": [
+      "Don't introduce red anywhere in the palette, including Material 3 error states, destructive confirmations, or due-window indicators—use Olympic Orange (#F29A2E) or neutral Ink Navy instead.",
+      "Don't add drop shadows, gradients, blur glass, or card wrappers around list rows, hero sections, headers, or the FAB.",
+      "Don't place uppercase eyebrows, category kickers, or badge counters above headings or on navigation tabs.",
+      "Don't display numeric point totals, percentages, debt balances, streaks, or \"overdue\" labels on TiltBand, LedgerScreen, or widgets.",
+      "Don't render raw system emoji for cost reactions or chore icons; use the authored Compose Canvas geometric glyphs (TeilPictograms.kt) and matching vector drawables.",
+      "Don't show a wall of chores on NowScreen; cap the viewport to one hero round plus at most two secondary rows below the silver band.",
+      "Don't use spring or bounce animations anywhere; motion stays strictly linear-axis with FastOutSlowInEasing."
+    ]
+  }
+}
