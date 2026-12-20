@@ -33,7 +33,7 @@ Teil keeps a shared record of physical and cognitive chores and suggests what to
 
 ## Building and testing
 
-Requires JDK 17 (`jvmToolchain(17)`), Android SDK API 37 (`compileSdk = 37`, `minSdk = 31`) configured via `ANDROID_HOME` or a git-ignored `local.properties` (`sdk.dir=...`), and Node.js for Firestore rules tests (emulator requires Java 21+).
+Requires JDK 17 (`jvmToolchain(17)`), Android SDK API 37 (`compileSdk = 37`, `minSdk = 31`) configured via `ANDROID_HOME` or a git-ignored `local.properties` (`sdk.dir=...`), and Node.js for Firestore rules tests (emulator requires Java 25+).
 
 ```bash
 # Run pure-Kotlin domain tests and Android unit tests

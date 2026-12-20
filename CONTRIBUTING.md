@@ -10,10 +10,10 @@ Thanks for contributing to Teil. Before submitting changes, please read:
 ## Prerequisites
 
 - **JDK 17** — Both `:app` and `:domain` configure `jvmToolchain(17)` (with Java 17 source/target compatibility in `app/build.gradle.kts`).
-- **Android SDK API 37** (`platforms;android-37`) — `app/build.gradle.kts` sets `compileSdk = 37`, `targetSdk = 37`, and `minSdk = 31`. Point Gradle at the SDK using either:
+- **Android SDK API 37** (`platforms;android-37.0`) — `app/build.gradle.kts` sets `compileSdk = 37`, `targetSdk = 37`, and `minSdk = 31`. Point Gradle at the SDK using either:
   - the `ANDROID_HOME` environment variable, or
   - a git-ignored `local.properties` file at the repository root containing `sdk.dir=/absolute/path/to/Android/sdk`.
-- **Node.js** — Required to install and run the Firestore security rules emulator tests in `firestore-tests/`. (The local Firestore emulator also requires Java 21+.)
+- **Node.js** — Required to install and run the Firestore security rules emulator tests in `firestore-tests/`. (The local Firestore emulator also requires Java 25+.)
 - **Authorized Android device or emulator (API 31+)** — Required only for instrumented UI tests (`:app:connectedDebugAndroidTest`).
 
 ## Running tests and builds

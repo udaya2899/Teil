@@ -90,7 +90,7 @@ Run these before finishing any change (add/update targeted tests for changed log
 # 1. Domain tests, app unit tests, debug APK, and androidTest compilation
 ./gradlew :domain:test :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --console=plain
 
-# 2. Automated Firestore security rules emulator tests (requires Node.js + Java 21+)
+# 2. Automated Firestore security rules emulator tests (requires Node.js + Java 25+)
 npm --prefix firestore-tests test
 
 # 3. Instrumented E2E UI tests (requires authorized API 31+ device/emulator)
